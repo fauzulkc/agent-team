@@ -90,8 +90,9 @@ claude plugin update agent-team@agent-team
 Restart Claude Code to load the new version. With the manual install, `git -C agent-team pull` is the
 whole update: the links point at the clone. Then, in each project that already has a team, say
 **"sync the team's rulebooks"**: it refreshes every rulebook copied from the catalogue and recomposes
-every merged seat, keeps any rulebook the project wrote or edited exactly as it is, and names what it
-compared. What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
+every merged seat, keeps any rulebook the project wrote or edited exactly as it is, brings the shared
+protocol and the worker generator up to date, and names what it changed. What changed in each version
+is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Quick start
 
@@ -161,8 +162,16 @@ Community & DevRel and more. All 29, with what each does and when to seat it, ar
 
 **What a seated project carries.** The chosen rulebooks are copied into the project's
 `.claude/skills/`, so anyone who clones it has the seats; `docs/TEAM.md` holds the roster and the
-shared rules, `docs/DECISIONS.md` the decisions in your words, `docs/team/` one brief per seat,
-`.claude/agents/` each seat's workers, and `scratchpad/team/` the inboxes and run logs.
+core rules, `docs/team/protocols.md` the protocol seats read when a step needs it, `docs/DECISIONS.md`
+the decisions in your words, `docs/team/` one brief per seat, `.claude/agents/` each seat's workers, and
+`scratchpad/team/` the inboxes and run logs.
+
+**Kept small on every turn.** A seat's description, listed in every session, is about 300 characters
+(29 seats: 8.9 KB in all, from 19.4 KB). Its rulebook is a core of about 7 KB on average (at most 10 KB)
+holding its first action, rules, traps and done line, with the method, the team table and the thinking
+in `references/`, read before the work they cover (from 16 KB, at most 18 KB, all inline). A worker
+preloads only that core and a 1.2 KB stub. Every seat reads a 7 KB `docs/TEAM.md` (from 15 KB), and
+searches the decision register instead of reading it whole.
 
 ### Capacity, briefly
 
@@ -240,7 +249,7 @@ The repository's layout:
 ```
 .claude-plugin/          plugin.json (the version lives here) and marketplace.json
 skills/team-setup/       the setup skill: SKILL.md, scripts/, templates/, references/
-  seats/                 the 29 catalogue rulebooks, seat-<role>/SKILL.md
+  seats/                 the 29 catalogue rulebooks, seat-<role>/SKILL.md (the core) and references/
 skills/team-reevaluate/  the re-evaluation skill (it runs team-setup's scripts)
 docs/                    the documentation above; seats.md and facts.json are generated
 examples/                the walkthrough and the seated example project, Tally

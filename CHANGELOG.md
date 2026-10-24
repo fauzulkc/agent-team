@@ -7,7 +7,39 @@ version; a new seat, flag or skill is a minor one; fixes and wording are a patch
 
 ## Unreleased
 
-Nothing yet.
+**Same rules, far less context on every turn.** Audits of four seated projects found the team was
+their largest per-turn token cost: long seat descriptions listed in every session, 12–28 KB rulebooks
+loaded whole and preloaded into every worker, and a 15 KB `docs/TEAM.md` read at every start.
+
+- **Short seat descriptions.** Every seat's description is its mark, its role in one clause, its
+  triggers and at most one "Not for" clause: about 300 characters (all 29: 8.9 KB, from 19.4 KB). No
+  description names another seat's skill or a seat that may not be seated. Merged seats' descriptions
+  are composed shorter too (at most 600 characters), and `team-setup`'s and `team-reevaluate`'s are
+  under 600 with their trigger phrases kept.
+- **A slim core and references read on demand.** Each rulebook's `SKILL.md` keeps §0 (the seat), §1
+  (the first action), §5 (rules and traps), §6 (done and stop) and a *Read on demand* index; §2 (how
+  the seat thinks), §3 (the method) and §4 (team) moved word for word to `references/thinking.md`,
+  `method.md` and `team.md`. Cores average 7.2 KB (largest 9.7 KB), from 16.1 KB (largest 18.3 KB).
+  Setup copies `references/`, the lock hashes the whole folder (so an edited reference counts as an
+  edited rulebook), sync refreshes it, a merged seat keeps every member's core under "As <member>" and
+  every member's references in `references/<member>/`, and a derived seat gets its base's references.
+- **Workers preload only the core, from a short stub.** A worker file is about 1.2 KB (from 2.1 KB)
+  and preloads the seat's core (its rules and traps, never the 16 KB whole); the rules every worker
+  follows live once, in `docs/team/protocols.md` §10, and the stub keeps the never-do list inline.
+- **A lean `docs/TEAM.md` and an on-demand protocol.** TEAM.md is the core every seat reads (roster,
+  the mark rule, tiers, doors, truth rules, and "a decision outranks everything"), about 7 KB from 15 KB.
+  Dispatch, who to call, the workspace, messages and stop lines, the owner, and the worker rules are in
+  the new `docs/team/protocols.md`, with the same section numbers; every rulebook cites it there.
+- **No first action reads a large register whole.** Seats read new decision rows by `git diff` and
+  search the decision, design, motion or goals register for the rows a task touches.
+- **Sync upgrades an existing team.** *"Sync the team's rulebooks"* now also writes
+  `docs/team/protocols.md` when it is missing, moving the project's own TEAM.md §3 to §7 into it word
+  for word and leaving a pointer table; carries the plugin's generator over the project's, keeping its
+  `TIERS`; and runs it, so every worker is the new stub.
+- `check.py` holds the new shape (core ≤ 10 KiB with §0, §1, §5, §6 and the index; references holding
+  §2 to §4; descriptions ≤ 350 characters naming no seat skill; top-level descriptions ≤ 600), and
+  `tests/test_slim_context.py` tests the caps, the roster-safe descriptions, the first actions, the
+  worker stub, references in setup, merge and the lock, and the upgrade by sync.
 
 ## 1.3.1 — 2026-10-10
 

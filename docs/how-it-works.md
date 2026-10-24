@@ -15,8 +15,8 @@ and reversible decisions, never from cutting truth.
 
 | Layer | Lives in | Owned by | Changes when |
 |---|---|---|---|
-| **Role rulebooks** (how a seat thinks and works) | `.claude/skills/seat-<team>/SKILL.md`: copied from the catalogue, composed for a merged seat, or derived and then written for a new role | the plugin for catalogue and merged seats (refreshed with *"sync the team's rulebooks"*); the project for a derived one, for one it edited, and for one it had before setup | the plugin improves a role, or a new role is written |
-| **Shared protocol** (tiers, dispatch, who to call, inbox, message syntax, how to report, when to ask you) | `docs/TEAM.md` | the project | you change a team-wide rule |
+| **Role rulebooks** (how a seat thinks and works) | `.claude/skills/seat-<team>/`: a slim core `SKILL.md` and `references/` read on demand, copied from the catalogue, composed for a merged seat, or derived and then written for a new role | the plugin for catalogue and merged seats (refreshed with *"sync the team's rulebooks"*); the project for a derived one, for one it edited, and for one it had before setup | the plugin improves a role, or a new role is written |
+| **Shared protocol** (the roster, tiers and truth rules every seat reads; then dispatch, who to call, inbox, message syntax, how to report, when to ask you, and the worker rules, read on demand) | `docs/TEAM.md` (the core) and `docs/team/protocols.md` | the project | you change a team-wide rule |
 | **Decisions** (what you and the CEO ruled) | `docs/DECISIONS.md` | the CEO records; you decide what only you may | a decision lands; it outranks everything |
 | **Seat briefs** (this project's facts for each seat: registers, paths, commands, traps, done-when) | `docs/team/<team>.md` | each seat keeps its own | a seat learns something about this project |
 | **Workers** (each seat's own team, and six shared tiers) | `.claude/agents/*.md`, generated | `scripts/gen-team-agents.py` from the roster | the roster or a model changes |
@@ -28,8 +28,19 @@ and reversible decisions, never from cutting truth.
 | **Rulebook origins** (where each rulebook came from, its hash, and the date its seat was seated) | `docs/team/seat-skills.lock`: `catalogue`, `merge:sales+seo+social`, `derive:seat-mobile`, or `project` (a rulebook the project already had: never synced, never deleted) | the scripts | a seat is added, retired or synced; a copy the project edited is never overwritten |
 | **Retired seats** (kept for the record) | the brief stays in `docs/team/<team>.md` under a "Retired" line; a rulebook that is derived, the project's own or edited is archived to `docs/team/retired/<skill>-<date>` | the scripts | a seat is retired or merged away |
 
-A seat reads, in order: its **inbox**, `docs/TEAM.md`, **its brief**, recent commits and decisions,
-then works. The rulebook says *how*; the brief says *what, here*; a decision says *what wins*.
+A seat reads, in order: its **inbox**, `docs/TEAM.md` (the core), **its brief**, recent commits and
+the new decision rows (by `git diff`: a large register is searched, never read whole), then works. It
+opens `docs/team/protocols.md` at the section a step names, and a `references/` file of its rulebook
+before the work that file covers. The rulebook says *how*; the brief says *what, here*; a decision
+says *what wins*.
+
+**What a seat costs on every turn, and why it is kept small.** Each seated seat's description is
+listed in every session, so it is one short clause and its triggers (about 300 characters; 8.9 KB for
+all 29, down from 19.4 KB) and names no seat that may not be seated. The core `SKILL.md` is loaded with
+the seat and preloaded into every worker it spawns, so it holds only what binds on every task: the
+seat, the first action, the rules and traps, done and stop (about 7 KB on average, at most 10 KB; it
+was 16 KB on average and 18 KB at most with everything inline). `docs/TEAM.md`, read by every seat at
+every start, is about 7 KB; the protocol it used to carry inline is in `docs/team/protocols.md`.
 
 ## How the team is sized
 
@@ -190,19 +201,22 @@ line, and a session opened before the change is reopened to load the new ruleboo
 
 ## Anatomy of a seat rulebook
 
-Every `seat-<team>` skill has the same seven sections, so any seat can read any other. A merged
-seat's rulebook keeps each member's opening and sections under "As <member>"; a new seat's is written
-to the same seven sections from `skills/team-setup/references/seat-contract.md`:
+Every `seat-<team>` skill has the same seven sections, so any seat can read any other. The core
+`SKILL.md` holds §0, §1, §5 and §6 and a *Read on demand* index; §2 to §4 sit word for word in
+`references/`, each read before the work it covers. A merged seat's core keeps each member's opening and
+core sections under "As <member>", and each member's references in `references/<member>/`; a new seat's
+is written to the same layout from `skills/team-setup/references/seat-contract.md`:
 
-| § | Section | What it holds |
-|---|---|---|
-| 0 | The seat | its single loyalty; what it owns and does not own; whom it reports to |
-| 1 | First action, every time | inbox → TEAM.md → brief → recent commits and decisions → health check if it uses a live service |
-| 2 | How this seat thinks at a fast startup | 3–5 "from → to" shifts with their sources; its one-way and two-way doors |
-| 3 | The method | the role's core procedure |
-| 4 | Team | what it hands to which tier and what the contract must carry; what other seats may call its team for while it is away; hand-offs to peers |
-| 5 | Rules and traps | the hard-won rules, each with its reason |
-| 6 | Done, stop, and report | its done-when; the stop line; how it reports to you |
+| § | Section | Where | What it holds |
+|---|---|---|---|
+| 0 | The seat | core | its single loyalty; what it owns and does not own; whom it reports to |
+| 1 | First action, every time | core | inbox → TEAM.md → brief → recent commits and new decision rows → health check if it uses a live service |
+| | Read on demand | core | which reference to read before which work |
+| 2 | How this seat thinks at a fast startup | `references/thinking.md` | 3–5 "from → to" shifts with their sources; its one-way and two-way doors |
+| 3 | The method | `references/method.md` | the role's core procedure |
+| 4 | Team | `references/team.md` | what it hands to which tier and what the contract must carry; what other seats may call its team for while it is away; hand-offs to peers |
+| 5 | Rules and traps | core | the hard-won rules, each with its reason |
+| 6 | Done, stop, and report | core | its done-when; the stop line; how it reports to you |
 
 ## The work loop
 
@@ -228,7 +242,7 @@ See [orchestration-diagrams.md](orchestration-diagrams.md) for these flows drawn
 | Quick | Haiku 5.5, low effort | a fully specified edit or check | `team-quick` |
 | Scout | Haiku 5.5, low effort | read-only searches and counts | `team-scout` |
 | Check | Haiku 5.5, medium effort | long checklists finished in full | `team-check` |
-| Execution | Sonnet, low effort | each seat's own routine work | `<team>-worker` (the seat's rulebook preloaded) |
+| Execution | Sonnet, low effort | each seat's own routine work | `<team>-worker` (the seat's core rulebook preloaded; a short stub that sends it to `docs/team/protocols.md` §10) |
 | Build | Sonnet, high effort | multi-file builds, debugging, work returned half-done | `team-build` |
 | Research | Opus, high effort | probes, audits, reviews, web research | `team-research` |
 | Deep | Opus, maximum effort | one-way doors only | `team-deep` |
@@ -245,7 +259,7 @@ You won't have every seat open all the time. When a seat needs another that isn'
 **spawns that seat's own team** (`design-worker`), which carries that seat's rulebook and brief. The
 team can apply existing rulings and do routine work; it **never makes a new ruling**. It writes a
 *proposal* instead, and leaves one line in the absent seat's inbox, in the one format every inbox
-line uses (`docs/TEAM.md` §5):
+line uses (`docs/team/protocols.md` §5):
 
 ```
 <date> · <sender mark and seat> → <recipient> · <TYPE> · <subject> · <evidence or path>
@@ -309,7 +323,8 @@ a conversation.
 - It makes no legal determination; compliance and payments seats record and prepare, you decide.
 - It does not replace your judgement on taste you reserved, or on a fork that cuts against what you said.
 - Workers can't preload a rulebook that lives only inside a plugin, so setup copies the chosen
-  rulebooks into the project; a newly generated worker file loads in the next session.
+  rulebooks into the project; a newly generated worker file loads in the next session. A worker
+  preloads only the core `SKILL.md`; it reads a `references/` file when its contract names it.
 
 ## Keeping it current
 
@@ -322,10 +337,10 @@ a conversation.
   any rulebook the project edited itself is kept and reported for a hand merge, and derived
   rulebooks, and rulebooks the project had before setup, are the project's own and never synced.
   It ends by naming what it compared; reopen any session whose rulebook changed.
-- **A newer generator:** the project's `scripts/gen-team-agents.py` is copied once, at setup, and
-  never replaced. To pick up a newer one (1.3.0 writes no worker for a rulebook still awaiting
-  authoring), copy `skills/team-setup/scripts/gen-team-agents.py` from the plugin over it, keeping
-  any `TIERS` edit, and run it.
+- **A newer generator and protocol:** the same sync carries the plugin's `scripts/gen-team-agents.py`
+  over the project's, keeping its `TIERS`, and runs it, so every worker is current. A team seated
+  before 1.4.0 also gets `docs/team/protocols.md`: sync moves its `docs/TEAM.md` §3 to §7 there word
+  for word, edits included, and leaves a pointer table in their place.
 - **Resize the team:** *"re-evaluate the team"*: it measures, proposes, and applies only what you approve.
 - **New seat:** *"add Design to the team"*: `team-reevaluate` carries out a change you name
   (`scaffold.py --add design --record "<your words>"`). You named it, so there is no question unless

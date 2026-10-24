@@ -78,7 +78,7 @@ sequenceDiagram
     Setup-->>You: "Decision needed: which team for Tally?<br/>Recommended, 19 seats, each with its reason:<br/>Frontend engineer, it has a web interface ·<br/>Payments, a payment library is in the dependencies ·<br/>Social, it publishes posts (a blog) · …<br/>Lean, 10: related roles share one session<br/>(Sales, SEO and Social as one Growth seat).<br/>Full, 22: adds Competition, Funding and a Docs writer for the API.<br/>Also: what only you do (publishing, sending, spending, signing),<br/>and when finished work is ready, should the team upload it to the shared code<br/>on its own once checks pass, or ask you each time? (Recommended: ask me.)<br/>Seats are opened in new sessions once setup is done."
     You->>Setup: "recommended, and emailing customers is mine too"
     Setup->>Tools: scaffold that plan, with your answer
-    Tools->>Repo: docs/TEAM.md, one brief per seat, .claude/skills, .claude/agents, scratchpad
+    Tools->>Repo: docs/TEAM.md, docs/team/protocols.md, one brief per seat, .claude/skills, .claude/agents, scratchpad
     Tools->>Repo: DECISIONS.md: DEC-2, the team, with your words verbatim
     opt a seat the catalogue does not have (a new role, or a split)
         Setup->>Repo: write its rulebook for its role, in this session

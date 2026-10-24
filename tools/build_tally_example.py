@@ -15,7 +15,7 @@ so its decision register numbers the team DEC-2, as a setup with --record does, 
 recurring invoices (DEC-3) and the switch (DEC-4) follow it. Today's date in the scaffold's output is
 replaced by the story's date, DATE.
 
-Generated (rewritten here, compared by --check): docs/TEAM.md, CLAUDE.md, .gitignore,
+Generated (rewritten here, compared by --check): docs/TEAM.md, docs/team/protocols.md, CLAUDE.md, .gitignore,
 docs/team/seat-skills.lock, scratchpad/team/README.md, .claude/agents/*.md, every seat brief except
 docs/team/engineering.md, and docs/DECISIONS.md up to and including the DEC-2 row.
 Written by hand, the way a working team fills them (never touched here): README.md,

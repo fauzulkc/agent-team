@@ -51,8 +51,9 @@ file.
 
 **The seat contract.** A rulebook change keeps
 [skills/team-setup/references/seat-contract.md](../skills/team-setup/references/seat-contract.md):
-the seven `## n · ` sections in order, the catalogue's mark on the description and the H1, 130 to 200
-lines, a description of at most 700 characters, a bracketed source on every section 2 shift, a reason
+the seven `## n · ` sections in order across the core `SKILL.md` (§0, §1, §5, §6 and the "Read on
+demand" index, at most 10 KiB) and `references/` (§2 to §4), the catalogue's mark on the description and
+the H1, 130 to 240 lines, a description of at most 350 characters that names no other seat, a bracketed source on every section 2 shift, a reason
 on every rule, and hand-off tables that agree on both sides. `check.py` enforces the countable parts;
 the reasons and the hand-offs are yours to read.
 

@@ -1,41 +1,41 @@
 {
   "seat-bar-raiser": {
-    "hash": "6f126f2269ffac7f4138ed5ed6c06ab03de874bcae4d7e0721f19a8b5ab59974",
+    "hash": "f5d0fb3d7a4b27e36d11c4cd350812b7842ed96c67f9452d786e98e79254d29a",
     "origin": "catalogue",
     "seated": "2026-03-02"
   },
   "seat-ceo": {
-    "hash": "eb48155ca6e09615252b3867be26b19c9ce16d9649c811d66dedb5dfd1c4373e",
+    "hash": "2729deb1d53eea5d88d1fb54dd0aae5078a02e730bfe8df3450d29a9d526d5e1",
     "origin": "catalogue",
     "seated": "2026-03-02"
   },
   "seat-chief-of-staff": {
-    "hash": "7e3a58b8e4ccdb790f3fc4d26abdf8f03dfe7b4da442a295968c4d2886343639",
+    "hash": "d2bf0d288a42ddb98934cf0bdae20ceb26b1a72f56da964192e46a2dfee133a9",
     "origin": "catalogue",
     "seated": "2026-03-02"
   },
   "seat-design": {
-    "hash": "0f2269648949d0893ab324803e95aaa398a6c9b2ca99870c6a38597383d8a726",
+    "hash": "07252c03d63d8c5075a09afffea45f77ae4870e10548b9bc8c2a112bebf4f43e",
     "origin": "catalogue",
     "seated": "2026-03-02"
   },
   "seat-engineering": {
-    "hash": "685453628a0bc89274ae75a9986f400922f5fa80d91f9cc31620a804865ea46f",
+    "hash": "57e95352e3426ab24ffa9f598c7039da986bbfdf6118dcf7c2437b9761cb14e6",
     "origin": "catalogue",
     "seated": "2026-03-02"
   },
   "seat-frontend": {
-    "hash": "5488fc3bab16005167fc6b0b51ae5eed7856f74657880a02ceb6ccb9d8d0104a",
+    "hash": "2f304c92f482c7d7f1dde30e95ed8cc432864d76e6487d6a8b3f439c215ac82a",
     "origin": "catalogue",
     "seated": "2026-03-02"
   },
   "seat-product": {
-    "hash": "d7946a3db3f7e1271aacc3247ed5c63c50f73d0d6070245a4478d03dc94133ea",
+    "hash": "bc305c0f613a9cb5aac9f5d666f8c48edb1570e91a926dc7c587c7a3edf3aefa",
     "origin": "catalogue",
     "seated": "2026-03-02"
   },
   "seat-testing": {
-    "hash": "92b21245555ffcaad6b29592f50334aa68936d717c19beef90317787c3c40b02",
+    "hash": "8e9d0d9feedc19018d33dd7c8b007f5588d1fd1e3786c97733bdb7f37fa68229",
     "origin": "catalogue",
     "seated": "2026-03-02"
   }

@@ -35,12 +35,12 @@
     {
       "name": "team-setup",
       "mark": "🧩",
-      "summary": "Seat an AI team in any project: scans the repo, offers three team sizes (lean, recommended, full) from a catalogue of 29 roles (CEO, Chief of Staff, Product, Engineering, Frontend, Mobile, Testing, Platform, Research, Bar Raiser, Design, Sales, Security, Data, ML, Docs and more), merges roles into one session for a small project, splits or creates seats for a large one, then writes docs/TEAM.md, a decision register, a brief and a rulebook per seat, and each seat's workers."
+      "summary": "Seat an AI team in any project: scans the repo, offers lean, recommended and full teams from a catalogue of 29 roles, merges roles for a small project or splits them for a large one, then writes docs/TEAM.md, the decision register, and each seat's brief, rulebook and workers."
     },
     {
       "name": "team-reevaluate",
       "mark": "🔁",
-      "summary": "Change a seated team: re-evaluate it against how it actually works and what the repo needs now (each seat's commits, worker runs, inbox and blocked lines over a window; the repo against the setup baseline), propose seats to add, retire, merge, unmerge or split with the evidence for each and apply what the owner approves, or carry out a change the owner names. Records the owner's words as a decision, remembers what was declined, and tells every seat it touches."
+      "summary": "Change a seated team: measures each seat's commits, worker runs and inbox against what the repo needs now, proposes seats to add, retire, merge, unmerge or split with the evidence, applies what the owner approves and records their words as a decision."
     }
   ],
   "seats": [
@@ -52,7 +52,7 @@
       "kind": "owner-side",
       "reports_to": "the owner",
       "register": "docs/DECISIONS.md (the decision register, the queue, milestones)",
-      "what": "The CEO seat: the business decision taker who owns the decision register, the queue and the refusals.",
+      "what": "CEO: the business decision taker; owns the decision register, the queue order and the refusals.",
       "when": "always"
     },
     {
@@ -63,7 +63,7 @@
       "kind": "owner-side",
       "reports_to": "the owner",
       "register": "docs/team/tracker.md, docs/team/owner-questions.md",
-      "what": "The owner's chief of staff: the session the owner talks to, which advises, informs the CEO with evidence, relays the CEO's answer back, keeps the tracker and the owner-questions list, receives every seat's stop line and routes each unblock.",
+      "what": "Chief of Staff: the session the owner talks to; keeps the tracker and the owner-questions list and routes every stop line.",
       "when": "always when five or more other seats run (seven in the lean option)"
     },
     {
@@ -74,7 +74,7 @@
       "kind": "director",
       "reports_to": "CEO",
       "register": "docs/GOALS.md (goals, non-goals, scope)",
-      "what": "The Product director: keeps goals, scope and non-goals in sync with what the product does for its buyer, toward product-market fit.",
+      "what": "Product: keeps goals, scope and non-goals in sync with what the product does for its buyer, toward product-market fit.",
       "when": "there is a product with users"
     },
     {
@@ -85,7 +85,7 @@
       "kind": "director",
       "reports_to": "CEO",
       "register": "engineering goals; what lands in code",
-      "what": "The Engineering director: sets engineering standards, dispatches workers on the critical path, reviews what returns, and rules whether work may land or a gate may be called green.",
+      "what": "Engineering: sets engineering standards, dispatches workers on the critical path, reviews what returns and rules whether work may land.",
       "when": "always for a code project"
     },
     {
@@ -96,7 +96,7 @@
       "kind": "implementation",
       "reports_to": "Engineering",
       "register": "the UI code paths",
-      "what": "Frontend engineer: the implementation seat that builds the UI under Engineering's scope, Design's form, Motion's rulings and Sales's words.",
+      "what": "Frontend engineer: builds the UI to the engineering scope, the design rulings and the approved words.",
       "when": "there is a web or app UI"
     },
     {
@@ -107,7 +107,7 @@
       "kind": "director",
       "reports_to": "CEO",
       "register": "docs/TEST-STANDARD.md (what counts as green)",
-      "what": "The Testing director: owns whether a green line means exactly what it says, and the tests themselves.",
+      "what": "Testing: owns whether a green line means exactly what it says, and the tests themselves.",
       "when": "there is a test suite worth guarding"
     },
     {
@@ -118,7 +118,7 @@
       "kind": "director",
       "reports_to": "CEO",
       "register": "docs/PLATFORM.md (environments, deploys, cost)",
-      "what": "Platform: owns environments, deploy and rollback mechanics, secrets by name, monitoring, logs, the error budget, cost and vendors, backups of what git does not carry, and the tools index.",
+      "what": "Platform: owns environments, deploy and rollback, secrets by name, monitoring, the error budget, cost and vendors, and backups of what git does not carry.",
       "when": "something is deployed or costs money to run"
     },
     {
@@ -129,7 +129,7 @@
       "kind": "director",
       "reports_to": "CEO",
       "register": "docs/HYPOTHESES.md, docs/LEARNINGS.md",
-      "what": "The Research director: probes claims against the running system, owns the hypothesis record, and corrects the record in both directions.",
+      "what": "Research: probes claims against the running system, owns the hypothesis record and corrects it in both directions.",
       "when": "claims rest on data, models or measurement"
     },
     {
@@ -140,7 +140,7 @@
       "kind": "check",
       "reports_to": "CEO",
       "register": "its findings, in docs/briefs/",
-      "what": "The Bar Raiser: the independent check that holds the standard before work ships, by re-measuring claims, gates and \"done\" against the running system and premortem-ing a plan before dispatch.",
+      "what": "Bar Raiser: the independent check that re-measures claims, gates and 'done' against the running system before work ships.",
       "when": "always — the independent check"
     },
     {
@@ -151,7 +151,7 @@
       "kind": "check",
       "reports_to": "CEO",
       "register": "its trim verdicts, in docs/briefs/",
-      "what": "The Scope Trimmer: a check seat that cuts everything not on the shortest measured path to a paying customer, and proposes each cut for the CEO to rule.",
+      "what": "Scope Trimmer: a check seat that cuts everything off the shortest measured path to a paying customer and proposes each cut for the CEO to rule.",
       "when": "ten or more other seats run: the queue outgrows the team"
     },
     {
@@ -162,7 +162,7 @@
       "kind": "director",
       "reports_to": "CEO",
       "register": "docs/DESIGN.md (design rulings and patterns)",
-      "what": "Design: the seat that owns form the way the voice rules own words, through numbered design rulings and citable patterns.",
+      "what": "Design: owns form the way the voice rules own words, through numbered design rulings and citable patterns.",
       "when": "anything a person looks at"
     },
     {
@@ -173,7 +173,7 @@
       "kind": "director",
       "reports_to": "CEO",
       "register": "docs/MOTION.md, the render pipeline",
-      "what": "Motion & Production: governs how anything moves (numbered motion rulings) and makes the moving outward assets (product loop, demo and launch videos, explainers, social cuts, rendered stills, sound) and their render pipeline.",
+      "what": "Motion & Production: governs how anything moves through numbered motion rulings, and makes the moving outward assets and their render pipeline.",
       "when": "video, animation or UI motion matters"
     },
     {
@@ -184,7 +184,7 @@
       "kind": "director",
       "reports_to": "CEO",
       "register": "docs/PRICING.md, docs/POSITIONING.md, the outward copy source",
-      "what": "Sales & Marketing: the seat that owns every outward word, the order true things are said in, positioning, the first buyers and the pricing case.",
+      "what": "Sales & Marketing: owns every outward word, the order true things are said in, positioning, the first buyers and the pricing case.",
       "when": "it will be sold, or words go outward"
     },
     {
@@ -195,7 +195,7 @@
       "kind": "director",
       "reports_to": "CEO",
       "register": "docs/REACH.md (funnel by source, angles, discoverability)",
-      "what": "The SEO & Publicity director: owns measured reach that turns into sign-ups: the funnel by source, the angle ledger, discoverability and bold bets.",
+      "what": "SEO & Publicity: owns measured reach that turns into sign-ups: the funnel by source, the angle ledger, discoverability and bold bets.",
       "when": "people must find it"
     },
     {
@@ -206,7 +206,7 @@
       "kind": "manager",
       "reports_to": "SEO & Publicity (timing), Sales (words)",
       "register": "the posting-day packages and post log",
-      "what": "The Social Media Manager: runs the social channels day to day under two directors (words: Sales; slot, cadence, angle ledger: SEO & Publicity). Owns the posting-day package, the morning live-figure check, comment replies from an approved bank, the exact post minute, and the +48 h and +7 d reads.",
+      "what": "Social Media Manager: runs the social channels day to day: the posting-day package, the morning live-figure check, replies from an approved bank and post reads.",
       "when": "there are social channels to run"
     },
     {
@@ -217,7 +217,7 @@
       "kind": "director",
       "reports_to": "CEO",
       "register": "docs/research/market.md (competitors and alternatives)",
-      "what": "The Competition & Market director: keeps the competitor and alternatives record, sizes the market bottom-up, gathers ICP evidence, scans for new data sources and checks every comparative claim.",
+      "what": "Competition & Market: keeps the competitor and alternatives record, sizes the market bottom-up and checks every comparative claim.",
       "when": "there are buyers with alternatives"
     },
     {
@@ -228,7 +228,7 @@
       "kind": "director",
       "reports_to": "CEO",
       "register": "docs/DEMAND.md (what people ask for)",
-      "what": "The Customer Success director: the customer's champion inside the team, owning the journey after the first click (join, wait, invite, first session, follow-up, return), the demand ledger, member health and the time from join to first answer.",
+      "what": "Customer Success: the customer's champion after the first click; owns the journey from join to return, the demand ledger and member health.",
       "when": "there are users or testers"
     },
     {
@@ -239,7 +239,7 @@
       "kind": "director",
       "reports_to": "CEO",
       "register": "docs/FUNDING.md",
-      "what": "Funding, Revenue & Investment: keeps the register of where money can come from (grants, programmes, prizes, credits, investors), the deadline calendar, the use-of-funds plan and the runway arithmetic.",
+      "what": "Funding, Revenue & Investment: keeps the register of where money can come from, the deadline calendar, the use-of-funds plan and the runway arithmetic.",
       "when": "money must be raised or runway matters"
     },
     {
@@ -250,7 +250,7 @@
       "kind": "director",
       "reports_to": "CEO",
       "register": "docs/PAYMENTS.md",
-      "what": "Payments & Company Legal: owns the payments register (which channel takes which price line, from which region, on what fees, limits and approval times), the compliance of receiving money in the founder's country, tax by buyer type, the legal pages a platform requires, and entity advice.",
+      "what": "Payments & Company Legal: owns which channel takes which price line, receiving money compliantly, tax by buyer type, the legal pages a platform requires and entity advice.",
       "when": "it will take money"
     },
     {
@@ -261,7 +261,7 @@
       "kind": "director",
       "reports_to": "CEO",
       "register": "docs/AUDIT.md, licence and data registers",
-      "what": "The Compliance & Audit director: owns the internal record of what the product does not answer and why, the licence register, the credits licences require, the source-claim check and the personal-data rows.",
+      "what": "Compliance & Audit: owns the licence register, required credits, the source-claim check, personal-data rows and the record of what the product does not answer.",
       "when": "third-party data, licences or personal data"
     },
     {
@@ -272,7 +272,7 @@
       "kind": "check",
       "reports_to": "CEO",
       "register": "its walk findings, in docs/research/",
-      "what": "The User: the buyer, not the builder. Drives the product from outside through the project's personas, using only what a customer can reach, replays a real buyer's last decision, and reports what broke as a customer would meet it.",
+      "what": "User: the buyer, not the builder: drives the product from outside through the project's personas and reports what broke as a customer would meet it.",
       "when": "there is something a person can use"
     },
     {
@@ -283,7 +283,7 @@
       "kind": "implementation",
       "reports_to": "Engineering",
       "register": "the mobile app code",
-      "what": "Mobile engineer: the implementation seat that builds the native or cross-platform app (iOS, Android, React Native, Flutter) under Engineering's scope, Design's form and Sales's words, with every store release a one-way door.",
+      "what": "Mobile engineer: builds the native or cross-platform app, with every store release a one-way door.",
       "when": "there is an iOS, Android or cross-platform app"
     },
     {
@@ -294,7 +294,7 @@
       "kind": "director",
       "reports_to": "CEO",
       "register": "models, training and evaluation code; the eval register",
-      "what": "The ML director: owns models, training and evaluation code, the frozen held-out set, the baseline every model must beat, and the eval record; treats prompts and LLM calls as models.",
+      "what": "ML engineer: owns models, training and eval code, the frozen held-out set, the baseline every model must beat and the eval record; prompts count as models.",
       "when": "models are trained, evaluated or prompted"
     },
     {
@@ -305,7 +305,7 @@
       "kind": "implementation",
       "reports_to": "Engineering",
       "register": "pipelines, schemas, the warehouse",
-      "what": "The Data engineer: builds and runs pipelines, schemas, warehouse or lake and orchestration that turn raw sources into served numbers, with idempotent jobs, data contracts, freshness and row-count checks, snapshots of anything a source will delete, and lineage.",
+      "what": "Data engineer: builds and runs the pipelines, schemas, warehouse and orchestration that turn raw sources into served numbers.",
       "when": "data pipelines or a warehouse exist"
     },
     {
@@ -316,7 +316,7 @@
       "kind": "check",
       "reports_to": "CEO",
       "register": "docs/SECURITY.md (threat model, findings)",
-      "what": "Security: the independent check on what an attacker could reach: a light threat model per surface, authentication, authorization and session review before ship, secret and dependency triage by reachability, least privilege for keys, and logs without personal data.",
+      "what": "Security: the independent check on what an attacker could reach: a threat model per surface, auth and session review before ship, secret and dependency triage by reachability, least privilege.",
       "when": "there is auth, payments or personal data"
     },
     {
@@ -327,7 +327,7 @@
       "kind": "implementation",
       "reports_to": "Product",
       "register": "the docs site, guides, API reference, changelog",
-      "what": "Docs writer: the implementation seat that writes and keeps true the user docs, API reference, guides, README and changelog, versioned with the code.",
+      "what": "Docs writer: writes and keeps true the user docs, API reference, guides, README and changelog, versioned with the code.",
       "when": "there is a docs site, a public API or a library"
     },
     {
@@ -338,7 +338,7 @@
       "kind": "director",
       "reports_to": "CEO",
       "register": "CONTRIBUTING, issues and discussions, release notes",
-      "what": "The Community & DevRel director: the outside contributor's champion, owning triage of outside issues, discussions and pull requests, CONTRIBUTING, the code of conduct, good first issues, release announcements, recognition, the public roadmap and adoption measured by real signals.",
+      "what": "Community & DevRel: the outside contributor's champion; owns triage of outside issues and pull requests, CONTRIBUTING, the code of conduct and the public roadmap.",
       "when": "it is open source with outside contributors"
     },
     {
@@ -349,7 +349,7 @@
       "kind": "director",
       "reports_to": "CEO",
       "register": "the game design doc (loop, mechanics, economy, game rulings)",
-      "what": "Game designer: owns the game design document as a register of numbered game rulings (core loop, mechanics, progression, economy), finds the fun in a rough prototype before content, and tunes difficulty and balance from data and playtests.",
+      "what": "Game designer: owns the game design document as numbered rulings on the core loop, mechanics, progression and economy, and tunes balance from playtests.",
       "when": "it is a game"
     },
     {
@@ -360,7 +360,7 @@
       "kind": "implementation",
       "reports_to": "Product",
       "register": "locale files and the string catalogue",
-      "what": "Localization: the implementation seat that makes every user-facing string, number, date and currency work in more than one language and script, carrying Sales's source words into each locale without changing what they say.",
+      "what": "Localization: makes every user-facing string, number, date and currency work in more than one language and script without changing what the source words say.",
       "when": "the product ships in more than one language"
     }
   ],

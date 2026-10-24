@@ -29,10 +29,10 @@ Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md). Security
 |---|---|
 | `skills/team-setup/SKILL.md` | the setup skill: read, scan, plan, ask once, write the team in |
 | `skills/team-reevaluate/SKILL.md` | the re-evaluation skill: measure, propose, apply the owner's answer |
-| `skills/team-setup/seats/seat-<team>/SKILL.md` | the 29 seat rulebooks |
+| `skills/team-setup/seats/seat-<team>/` | the 29 seat rulebooks: a slim core `SKILL.md` and `references/` (§2 to §4) |
 | `skills/team-setup/references/` | `seats.md` (the catalogue), `seat-contract.md` (how a rulebook is written), `role-research.md` (sources) |
 | `skills/team-setup/scripts/` | `scan.py`, `plan.py`, `scaffold.py`, `seatgen.py`, `reevaluate.py`, `teamlib.py`, and `gen-team-agents.py`, which is copied into each seated project |
-| `skills/team-setup/templates/` | the files a seated project starts from: `TEAM.md` (the shared protocol), `DECISIONS.md`, the seat brief, the tracker, the owner questions |
+| `skills/team-setup/templates/` | the files a seated project starts from: `TEAM.md` (the core every seat reads), `protocols.md` (the protocol read on demand), `DECISIONS.md`, the seat brief, the tracker, the owner questions |
 | `tests/` | unit and end-to-end tests on invented fixture projects (`repo_fixtures.py` builds them) |
 | `tools/` | the generators for the generated files, `measure_tally.py`, and the maintainer's release tools |
 | `docs/`, `examples/` | the user docs, the walkthrough and the example project, Tally |
@@ -71,7 +71,7 @@ through the skills' commands in order on a fresh project.
 
 | Command | What it proves |
 |---|---|
-| `python3 check.py` | every rulebook has its mark, the seven sections in order, 130 to 200 lines, a description of at most 700 characters, a source for every section-2 shift, the catalogue's marks, no model names and no project words; the top-level skills are in shape; every generated file matches what its generator writes today; the version is the same in `plugin.json`, `marketplace.json`, `CITATION.cff` and the newest `CHANGELOG.md` heading, under `## Unreleased` |
+| `python3 check.py` | every rulebook has its mark, the seven sections in order across its core and references, a core of at most 10 KiB, 130 to 240 lines, a description of at most 350 characters that names no other seat, a source for every section-2 shift, the catalogue's marks, no model names and no project words; the top-level skills are in shape; every generated file matches what its generator writes today; the version is the same in `plugin.json`, `marketplace.json`, `CITATION.cff` and the newest `CHANGELOG.md` heading, under `## Unreleased` |
 | `python3 -m unittest discover -s tests` | the scan, planner, scaffold and re-evaluation behave on invented fixture projects, end to end |
 | `python3 tools/measure_tally.py --check` | every figure in `examples/walkthrough.md` still matches what the scripts give a Tally-shaped project; it builds a 661-file project, so it sits outside `check.py`: run it whenever you change the scan, the planner, the scaffold or the re-evaluation |
 | `claude plugin validate .` | the plugin manifest is valid (needs Claude Code installed) |
@@ -101,11 +101,12 @@ for the old one and fix every place it appears.
 
 ## Changing a seat rulebook
 
-A rulebook is `skills/team-setup/seats/seat-<team>/SKILL.md`, written to
+A rulebook is `skills/team-setup/seats/seat-<team>/`: a slim core `SKILL.md` and its `references/`, written to
 [the seat contract](skills/team-setup/references/seat-contract.md).
 
-- **Keep the shape:** the mark on the description and the H1, the seven `## n · ` sections in order,
-  tiers by name (`team-quick`, `team-build`, `<team>-worker`) and never a model's name.
+- **Keep the shape:** the mark on the description and the H1, the seven `## n · ` sections in order
+  (§0, §1, §5 and §6 in the core; §2 to §4 in `references/`, each named in the core's "Read on demand"
+  index), a description that names no other seat, tiers by name (`team-quick`, `team-build`, `<team>-worker`) and never a model's name.
 - **Bold the rule, then give its reason.** Every rule carries its reason in one line.
 - **No project facts.** Paths, register files and traps a particular project has paid for belong in
   that project's seat brief, `docs/team/<team>.md`.
@@ -127,7 +128,7 @@ A rulebook is `skills/team-setup/seats/seat-<team>/SKILL.md`, written to
    kind, default register, reports to, seat it when. The mark must be free: not used by another
    catalogue seat, a merged seat or a derived role. Add the new skill to `CONTRACT_SEATS` in
    `check.py` so its sources are held to the tagged rule.
-4. **Stay inside `check.py`'s limits:** 130 to 200 lines, a description of at most 700 characters
+4. **Stay inside `check.py`'s limits:** a core of at most 10 KiB, 130 to 240 lines across core and references, a description of at most 350 characters that names no other seat
    that opens with the mark, and every catalogue seat written with its catalogue mark.
 5. **Raise it from evidence** if a repository can show the need: a signal in `scripts/scan.py`, the
    rule in `plan.py`'s `needs()`, its signal keys in `TEAM_SIGNALS`, and a test in `tests/` with a
@@ -140,9 +141,10 @@ A rulebook is `skills/team-setup/seats/seat-<team>/SKILL.md`, written to
 setup and re-evaluation. A check seat (Bar Raiser, Scope Trimmer, User, Security) joins only a check
 merge.
 
-**A shared-protocol change** goes in `skills/team-setup/templates/TEAM.md`. Seated projects pick it
-up by hand (they diff their `docs/TEAM.md` against the template), so the CHANGELOG line says what
-changed.
+**A shared-protocol change** goes in `skills/team-setup/templates/TEAM.md` (the core every seat reads:
+keep it lean) or `templates/protocols.md` (read on demand). Seated projects pick up a TEAM.md change by
+hand (they diff their `docs/TEAM.md` against the template); sync writes `docs/team/protocols.md` only
+when it is missing, so the CHANGELOG line says what changed in either.
 
 ## Changing the scripts
 
