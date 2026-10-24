@@ -12,8 +12,14 @@
     scaffold.py --root <project> --project "<name>" --seats ceo,engineering,testing   (catalogue seats only)
     scaffold.py --root <project> --add design,user        add catalogue seats
     scaffold.py --root <project> --retire user            retire seats (briefs kept, workers removed)
-    scaffold.py --root <project> --sync                   refresh rulebooks the project has not edited
+    scaffold.py --root <project> --sync                   refresh rulebooks the project has not edited,
+                                                          split the protocol and refresh the generator
     scaffold.py --list                                    print the seat catalogue
+
+--sync refreshes each unedited catalogue or merged rulebook folder (SKILL.md and references/, hashed together
+in the lock); writes docs/team/protocols.md when it is missing, moving an earlier TEAM.md's §3 to §7 into it
+word for word; carries this version's scripts/gen-team-agents.py over the project's, keeping its TIERS; and
+runs the generator, so every worker is current.
 
 --record and --question work with --plan, --add, --retire and --seats. A run that changes the team
 or declines a proposal, with --record, appends one row to docs/DECISIONS.md:
@@ -43,7 +49,8 @@ needs the same plan to seat it again. A new seat that needed a refused retire is
 other conflicts, and nothing is written.
 
 Writes, never overwriting an existing file unless --force (it reports what it skipped):
-  docs/TEAM.md, docs/DECISIONS.md, docs/team/<team>.md (one brief per seat; a brief marked Retired is never
+  docs/TEAM.md (the core every seat reads), docs/team/protocols.md (the protocol read on demand),
+  docs/DECISIONS.md, docs/team/<team>.md (one brief per seat; a brief marked Retired is never
   overwritten, even with --force, and a merged seat's surviving brief gets the member briefs it lacks),
   docs/team/tracker.md and owner-questions.md (on every run, never overwritten; kept by the Chief of Staff,
   or by the CEO while none is seated), .claude/skills/seat-<role>/ (each seat's rulebook:
@@ -77,7 +84,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from plan import FRONTEND_HOLDS  # noqa: E402
-from seatgen import AUTHORING_MARK, compose_derive, compose_merge  # noqa: E402
+from seatgen import AUTHORING_MARK, compose_derive_files, compose_merge_files, write_files  # noqa: E402
 from teamlib import (ALWAYS, MERGES, ROSTER_RE, SEATS_SRC, SKILL, catalogue, coverage, covers_frontend,  # noqa: E402
                      load_lock, merge_members, project_name, roster, roster_cells, roster_problems, roster_row,
                      save_lock)
@@ -88,6 +95,8 @@ TEMPLATES = SKILL / "templates"
 PUSH_RULE = "a seat asks the owner before each push and pushes on the owner's yes."
 CEO_KEEPS = "**Kept by the 🧭 CEO while no 🛎️ Chief of Staff is seated.**"
 RETIRED = Path("docs") / "team" / "retired"
+PROTOCOLS = Path("docs") / "team" / "protocols.md"  # the on-demand half of docs/TEAM.md (§3 to §7, §10)
+TEAM_POINTER = re.compile(r"^## 3 to 7 .*?(?=^## 8 · )", re.M | re.S)  # templates/TEAM.md's table in their place
 VS16 = "️"
 TIER_LABELS = {
     "quick": "Haiku 5.5 (`claude-haiku-5-5`), effort low",
@@ -102,9 +111,9 @@ CLAUDE_POINTER = """
 ## The team
 
 This project is run by a seated team: each seat is a session opened with its skill
-(`/seat-ceo`, `/seat-engineering`, …). Who sits where, the model tiers, how seats call each
-other's teams, the message syntax and how to report to the owner are in
-[docs/TEAM.md](docs/TEAM.md); each seat's project facts are in `docs/team/<team>.md`; decisions
+(`/seat-ceo`, `/seat-engineering`, …). Who sits where and the model tiers are in
+[docs/TEAM.md](docs/TEAM.md); how seats call each other's teams, the message syntax and how to
+report to the owner are in `docs/team/protocols.md`; each seat's project facts are in `docs/team/<team>.md`; decisions
 are in [docs/DECISIONS.md](docs/DECISIONS.md) and outrank every seat. Regenerate the workers with
 `python3 scripts/gen-team-agents.py` after changing the roster. Re-evaluate the team with
 `team-reevaluate` ("re-evaluate the team").
@@ -142,16 +151,25 @@ def write_doc(path: Path, text: str, newline: str) -> None:
     path.write_bytes((text.replace("\n", newline) if newline != "\n" else text).encode("utf-8"))
 
 
-def tree_hash(d: Path) -> str:
+def files_hash(files: dict) -> str:
+    """The hash of a rulebook folder's files, {relative posix path: text or bytes}: each path, then its bytes,
+    in path order compared part by part and case-sensitively, so a folder hashes the same on every system.
+    A folder holding only SKILL.md hashes as it did before rulebooks had references/."""
     h = hashlib.sha256()
-    for f in sorted(p for p in d.rglob("*") if p.is_file()):
-        h.update(f.relative_to(d).as_posix().encode()); h.update(f.read_bytes())  # the same hash on every system
+    for rel_path in sorted(files, key=lambda p: tuple(p.split("/"))):
+        data = files[rel_path]
+        h.update(rel_path.encode()); h.update(data.encode() if isinstance(data, str) else data)
     return h.hexdigest()
+
+
+def tree_hash(d: Path) -> str:
+    """files_hash of every file under d: SKILL.md and references/ alike."""
+    return files_hash({p.relative_to(d).as_posix(): p.read_bytes() for p in d.rglob("*") if p.is_file()})
 
 
 def text_hash(text: str) -> str:
     """tree_hash of a folder holding only SKILL.md with this text."""
-    return hashlib.sha256(b"SKILL.md" + text.encode()).hexdigest()
+    return files_hash({"SKILL.md": text})
 
 
 def rel(root: Path, p: Path) -> str:
@@ -229,12 +247,14 @@ def spec_origin(spec: dict) -> str:
     return "catalogue"
 
 
-def rulebook_text(spec: dict) -> str | None:
+def rulebook_files(spec: dict) -> dict[str, str] | None:
+    """A composed rulebook's files ({relative path: text}: SKILL.md and references/), or None for a
+    catalogue seat, which is copied as its folder stands."""
     t = spec.get("type", "catalogue")
     if t == "merge":
-        return compose_merge(spec["team"], spec["seat"], spec["mark"], spec["of"])
+        return compose_merge_files(spec["team"], spec["seat"], spec["mark"], spec["of"])
     if t == "derive":
-        return compose_derive(spec["team"], spec["seat"], spec["mark"], spec["base"], spec.get("kind", "implementation"),
+        return compose_derive_files(spec["team"], spec["seat"], spec["mark"], spec["base"], spec.get("kind", "implementation"),
                               spec.get("reports_to", "CEO"), spec.get("scope", ""), spec.get("register", ""),
                               spec.get("sibling", ""))
     return None
@@ -281,7 +301,7 @@ def vendor(root: Path, spec: dict, cat: dict, lock: dict, report: list[str]) -> 
         if entry:
             report.append(f"kept (exists): .claude/skills/{skill}")
             return
-        expected = tree_hash(SEATS_SRC / skill) if t == "catalogue" else text_hash(rulebook_text(spec))
+        expected = tree_hash(SEATS_SRC / skill) if t == "catalogue" else files_hash(rulebook_files(spec))
         cur = tree_hash(dst)
         if cur == expected:
             lock[skill] = {"hash": cur, "origin": spec_origin(spec), "seated": today(), **extra}
@@ -293,15 +313,15 @@ def vendor(root: Path, spec: dict, cat: dict, lock: dict, report: list[str]) -> 
             report.append(f"kept (exists, the project's own; never synced or overwritten): .claude/skills/{skill}")
         return
     if dst.exists() and skill not in lock:  # the project's own folder, without a rulebook: never ours to replace
-        own = rulebook_text(spec)
+        own = rulebook_files(spec)
         if own is None:
             for f in sorted(p for p in (SEATS_SRC / skill).rglob("*") if p.is_file()):
                 target = dst / f.relative_to(SEATS_SRC / skill)
                 if not target.exists():
                     target.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copy2(f, target)
-        else:
-            (dst / "SKILL.md").write_bytes(own.encode("utf-8"))
+        else:  # the rulebook, and each reference the folder does not already hold
+            write_files(dst, {p: x for p, x in own.items() if p == "SKILL.md" or not (dst / p).exists()})
         lock[skill] = {"hash": tree_hash(dst), "origin": "project", "seated": today(), **extra}
         if t == "merge":
             lock[skill]["of"] = list(spec["of"])
@@ -321,9 +341,7 @@ def vendor(root: Path, spec: dict, cat: dict, lock: dict, report: list[str]) -> 
         shutil.copytree(SEATS_SRC / skill, dst, dirs_exist_ok=True)
         report.append(f"copied: .claude/skills/{skill}")
     else:
-        text = rulebook_text(spec)
-        dst.mkdir(parents=True, exist_ok=True)
-        (dst / "SKILL.md").write_bytes(text.encode("utf-8"))  # LF everywhere, so tree_hash == text_hash
+        write_files(dst, rulebook_files(spec))  # LF everywhere, so tree_hash == files_hash
         if t == "merge":
             report.append(f"composed: .claude/skills/{skill} (holds {', '.join(spec['of'])})")
         else:
@@ -338,7 +356,7 @@ def sync_one(root: Path, skill: str, entry: dict, cat: dict, report: list[str]) 
     or "skipped" (reported)."""
     dst = root / ".claude" / "skills" / skill
     origin = entry.get("origin") or "catalogue"
-    text = None
+    files = None
     if origin == "catalogue":
         src = SEATS_SRC / skill
         if not src.is_dir():
@@ -354,9 +372,9 @@ def sync_one(root: Path, skill: str, entry: dict, cat: dict, report: list[str]) 
             return "skipped"
         team = skill[len("seat-"):]
         known = MERGES.get(team, {})
-        text = compose_merge(team, entry.get("seat") or known.get("seat", team), entry.get("mark") or known.get("mark", "🔗"),
-                             members)
-        fresh = text_hash(text)
+        files = compose_merge_files(team, entry.get("seat") or known.get("seat", team),
+                                    entry.get("mark") or known.get("mark", "🔗"), members)
+        fresh = files_hash(files)
     else:
         if (dst / "SKILL.md").is_file() and AUTHORING_MARK in (dst / "SKILL.md").read_text(encoding="utf-8"):
             report.append(f"still needs authoring: .claude/skills/{skill}")
@@ -373,11 +391,10 @@ def sync_one(root: Path, skill: str, entry: dict, cat: dict, report: list[str]) 
             return "compared"
         shutil.rmtree(dst)
         report.append(f"updated: .claude/skills/{skill}")
-    if text is None:
+    if files is None:
         shutil.copytree(SEATS_SRC / skill, dst)
     else:
-        dst.mkdir(parents=True, exist_ok=True)
-        (dst / "SKILL.md").write_bytes(text.encode("utf-8"))  # LF everywhere, so tree_hash == text_hash
+        write_files(dst, files)  # LF everywhere, so tree_hash == files_hash
     entry["hash"] = tree_hash(dst)
     return "compared"
 
@@ -416,6 +433,66 @@ def sync(root: Path, report: list[str]) -> None:
     else:
         report.append(f"compared {len(compared)} of {len(seated)} seated rulebooks"
                       + (f"; the project's own, never synced: {', '.join(own)}" if own else ""))
+
+
+MOVED = re.compile(r"^## 3 · .*?(?=^## 8 · )", re.M | re.S)  # TEAM.md §3 to §7, as an earlier version wrote them
+WORKER_RULES = re.compile(r"^## 10 · .*", re.M | re.S)  # the template's last section
+
+
+def sync_protocols(root: Path, project: str, report: list[str]) -> None:
+    """Give a team seated by an earlier version the split protocol: docs/team/protocols.md, and a lean
+    docs/TEAM.md. When TEAM.md still holds §3 to §7, they move to protocols.md word for word (the project's
+    edits included) under the template's header, with the template's worker rules (§10) after them, and
+    TEAM.md keeps the template's pointer table in their place. Nothing is overwritten: an existing
+    protocols.md is left alone, and a TEAM.md without §3 to §7 in their old place is reported, not changed."""
+    proto = root / PROTOCOLS
+    if proto.exists():
+        return
+    team_doc = root / "docs" / "TEAM.md"
+    text, nl = read_doc(team_doc)
+    template = (TEMPLATES / "protocols.md").read_text(encoding="utf-8")
+    header = template[:template.index("## 3 · ")]
+    worker_rules = WORKER_RULES.search(template).group(0)
+    moved = MOVED.search(text)
+    if moved:
+        body = header + moved.group(0).rstrip("\n -") + "\n\n---\n\n" + worker_rules
+        pointer = TEAM_POINTER.search((TEMPLATES / "TEAM.md").read_text(encoding="utf-8")).group(0)
+        write_doc(team_doc, text[:moved.start()] + pointer + text[moved.end():], nl)
+        report.append("moved: TEAM.md §3 to §7 into docs/team/protocols.md, word for word (TEAM.md keeps "
+                      "the core every seat reads, and a pointer table)")
+    else:
+        acts = re.search(r"anything outward \(([^)]*)\)", text)
+        push = re.search(r"\*\*Commits are the seat's\. Pushes:\*\* (.+)", text)
+        body = fill(template, {"OWNER_ACTS": acts.group(1) if acts else "publishing, sending, spending, signing",
+                               "PUSH_RULE": push.group(1).strip() if push else PUSH_RULE})
+        report.append("docs/TEAM.md has no §3 to §7 in their usual place, so it is left as it is: compare it "
+                      "with docs/team/protocols.md by hand")
+    proto.parent.mkdir(parents=True, exist_ok=True)
+    proto.write_bytes(fill(body, {"PROJECT": project}).encode("utf-8"))
+    report.append(f"wrote: {PROTOCOLS.as_posix()}")
+
+
+def sync_generator(root: Path, report: list[str]) -> int:
+    """Carry this version's generator over the project's copy, keeping the project's TIERS, then run it so
+    every worker and tier agent is current. Returns the generator's exit code."""
+    dst = root / "scripts" / "gen-team-agents.py"
+    new = (HERE / "gen-team-agents.py").read_text(encoding="utf-8")
+    tiers = re.compile(r"^TIERS = \{.*?^\}", re.M | re.S)
+    if dst.is_file():
+        old = dst.read_text(encoding="utf-8")
+        kept = tiers.search(old)
+        if kept:
+            new = tiers.sub(lambda _: kept.group(0), new, count=1)
+        if old != new:
+            report.append("updated: scripts/gen-team-agents.py (its TIERS kept)")
+    else:
+        report.append("wrote: scripts/gen-team-agents.py")
+    if not dst.is_file() or dst.read_text(encoding="utf-8") != new:
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.write_bytes(new.encode("utf-8"))
+    res = subprocess.run([sys.executable, str(dst)], cwd=root, capture_output=True, text=True, encoding="utf-8")
+    report.append((res.stdout + res.stderr).strip())
+    return res.returncode
 
 
 # ---------------------------------------------------------------------------- roster edits
@@ -632,7 +709,7 @@ def finish(root: Path, project: str, force: bool, report: list[str]) -> int:
     gi = root / ".gitignore"
     lines = gi.read_text(encoding="utf-8").splitlines() if gi.exists() else []
     if not any(l.strip() in ("scratchpad/", "/scratchpad/", "scratchpad") for l in lines):
-        gi.write_text("\n".join(lines + ["", "# the team's ephemeral workspace (docs/TEAM.md §5)", "scratchpad/"]) + "\n",
+        gi.write_text("\n".join(lines + ["", "# the team's ephemeral workspace (docs/team/protocols.md §5)", "scratchpad/"]) + "\n",
                       encoding="utf-8")
         report.append("gitignore: scratchpad/ added")
     cm = root / "CLAUDE.md"
@@ -714,8 +791,10 @@ def main() -> int:
         if not team_doc.is_file():
             ap.error("--sync needs an existing docs/TEAM.md")
         sync(root, report)
+        sync_protocols(root, project_name(root), report)
+        rc = sync_generator(root, report)
         print("\n".join(report))
-        return 0
+        return rc
 
     plan_data: dict = json.loads(a.plan.read_text(encoding="utf-8")) if a.plan else {}
     seats, retiring, declined = choose_plan(plan_data, a.only, ap)
@@ -853,10 +932,12 @@ def main() -> int:
                   "PUSH_RULE": plan_data.get("push_rule", a.push_rule)}
         values.update({f"TIER_{k.upper()}": v for k, v in TIER_LABELS.items()})
         write(team_doc, fill((TEMPLATES / "TEAM.md").read_text(encoding="utf-8"), values), a.force, report)
+        write(root / PROTOCOLS, fill((TEMPLATES / "protocols.md").read_text(encoding="utf-8"), values), a.force, report)
         write(root / "docs" / "DECISIONS.md", fill((TEMPLATES / "DECISIONS.md").read_text(encoding="utf-8"), values),
               a.force, report)
     else:
         add_rows(team_doc, new_rows, report)
+        sync_protocols(root, project, report)  # a team seated by an earlier version: the rulebooks cite protocols.md
     for r in new_rows + repair:
         vendor(root, specs.get(r["team"], {"team": r["team"], "type": "catalogue"}), cat, lock, report)
     save_lock(root, lock)
