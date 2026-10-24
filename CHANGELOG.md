@@ -15,6 +15,9 @@ Nothing yet.
 their largest per-turn token cost: long seat descriptions listed in every session, 12–28 KB rulebooks
 loaded whole and preloaded into every worker, and a 15 KB `docs/TEAM.md` read at every start.
 
+- **Line endings no longer read as edits.** A rulebook's hash is taken over LF text, so a checkout
+  with CRLF endings (git's `autocrlf` on Windows) is synced like any other; before, every seat in such
+  a checkout was reported as edited and skipped. Binary files are hashed as they are.
 - **Short seat descriptions.** Every seat's description is its mark, its role in one clause, its
   triggers and at most one "Not for" clause: about 300 characters (all 29: 8.9 KB, from 19.4 KB). No
   description names another seat's skill or a seat that may not be seated. Merged seats' descriptions

@@ -154,11 +154,17 @@ def write_doc(path: Path, text: str, newline: str) -> None:
 def files_hash(files: dict) -> str:
     """The hash of a rulebook folder's files, {relative posix path: text or bytes}: each path, then its bytes,
     in path order compared part by part and case-sensitively, so a folder hashes the same on every system.
+    Text is hashed with LF line endings, so a CRLF checkout (git's autocrlf on Windows) is not read as edited.
     A folder holding only SKILL.md hashes as it did before rulebooks had references/."""
     h = hashlib.sha256()
     for rel_path in sorted(files, key=lambda p: tuple(p.split("/"))):
         data = files[rel_path]
-        h.update(rel_path.encode()); h.update(data.encode() if isinstance(data, str) else data)
+        data = data.encode() if isinstance(data, str) else data
+        try:
+            data = data.decode("utf-8").replace("\r\n", "\n").encode()
+        except UnicodeDecodeError:
+            pass  # binary: hashed as it is
+        h.update(rel_path.encode()); h.update(data)
     return h.hexdigest()
 
 

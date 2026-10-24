@@ -208,6 +208,20 @@ class Seated(unittest.TestCase):
         self.assertNotIn("updated:", again)
         self.assertNotIn("moved:", again)
 
+    def test_a_crlf_checkout_is_not_read_as_edited(self):
+        """git's autocrlf on Windows checks the rulebooks out with CRLF; the lock holds LF hashes."""
+        self.seat([{"team": "ceo"}, {"team": "engineering"}])
+        eng = self.root / ".claude" / "skills" / "seat-engineering"
+        for f in eng.rglob("*.md"):
+            f.write_bytes(f.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
+        out = self.scaffold("--sync").stdout
+        self.assertNotIn("kept (edited in this project): .claude/skills/seat-engineering", out)
+        # a real edit in a CRLF checkout still counts
+        core = eng / "SKILL.md"
+        core.write_bytes(core.read_bytes() + b"Our own rule.\r\n")
+        out = self.scaffold("--sync").stdout
+        self.assertIn("kept (edited in this project): .claude/skills/seat-engineering", out)
+
 
 if __name__ == "__main__":
     unittest.main()
