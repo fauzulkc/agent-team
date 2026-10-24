@@ -7,6 +7,10 @@ version; a new seat, flag or skill is a minor one; fixes and wording are a patch
 
 ## Unreleased
 
+Nothing yet.
+
+## 1.4.0 — 2026-10-24
+
 **Same rules, far less context on every turn.** Audits of four seated projects found the team was
 their largest per-turn token cost: long seat descriptions listed in every session, 12–28 KB rulebooks
 loaded whole and preloaded into every worker, and a 15 KB `docs/TEAM.md` read at every start.
