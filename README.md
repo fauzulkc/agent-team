@@ -1,3 +1,5 @@
+<p align="center"><a href="https://fauzul.com/project/agent-team"><img src="https://fauzul.com/images/covers/agent-team.webp" alt="agent-team: chairs around one table, one seat per AI role" width="100%"></a></p>
+
 # agent-team
 
 [![check](https://github.com/fauzulkc/agent-team/actions/workflows/check.yml/badge.svg)](https://github.com/fauzulkc/agent-team/actions/workflows/check.yml)
