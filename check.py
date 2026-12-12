@@ -19,6 +19,8 @@ small throwaway projects): docs/seats.md (tools/gen_seats_md.py, from the catalo
 the planner run on the test fixtures) and the generated files of examples/tally/
 (tools/build_tally_example.py, from a fresh scaffold run), and docs/facts.json (tools/export_facts.py, the
 fact sheet a website reads). A stale one fails with the command that fixes it.
+Then the two alphabets: no work type in teamlib's WORK_TYPES shares an emoji with any seat mark
+(catalogue, merge, derived or split), and every work type appears in the protocols template's §11 table.
 Last, the version is one fact (tools/bump_version.py): .claude-plugin/plugin.json, marketplace.json and the
 newest released CHANGELOG.md heading carry the same version, and '## Unreleased' opens the changelog.
 The behaviour of the scripts is tested separately: `python3 -m unittest discover -s tests -v`.
@@ -281,6 +283,30 @@ try:
         print("docs/facts.json: current")
 except Exception as e:  # noqa: BLE001
     print(f"docs/facts.json: tools/export_facts.py failed: {type(e).__name__}: {e}"); bad += 1
+# The two alphabets: a seat's mark names who, a work type names what one task session does. They must
+# stay disjoint, or a sidebar row stops saying which of the two it is. Every work type must also be in
+# the protocols template's §11 table, which is the copy a seated project actually reads.
+try:
+    import plan as _planner  # noqa: E402
+    import teamlib as _teamlib  # noqa: E402
+    conflicts = _teamlib.work_type_conflicts(_planner.reserved_marks())
+    for conflict in conflicts:
+        print(f"work types: {conflict}")
+    bad += bool(conflicts)
+    protocols = (ROOT / "skills" / "team-setup" / "templates" / "protocols.md").read_text(encoding="utf-8")
+    if "## 11 · Naming sessions" not in protocols:
+        print("work types: templates/protocols.md has no '## 11 · Naming sessions' section"); bad += 1
+        missing = []
+    else:
+        missing = [e for e in _teamlib.WORK_TYPES if f"| {e} |" not in protocols]
+    for emoji in missing:
+        print(f"work types: {emoji} ({_teamlib.WORK_TYPES[emoji]['work']}) is not in protocols.md §11's table")
+    bad += bool(missing)
+    if not conflicts and not missing and "## 11 · Naming sessions" in protocols:
+        print(f"work types: {len(_teamlib.WORK_TYPES)} in protocols §11, none colliding with "
+              f"{len(_planner.reserved_marks())} seat marks")
+except Exception as e:  # noqa: BLE001
+    print(f"work types: check failed: {type(e).__name__}: {e}"); bad += 1
 try:
     import bump_version  # noqa: E402
     version_problems = bump_version.problems(ROOT)

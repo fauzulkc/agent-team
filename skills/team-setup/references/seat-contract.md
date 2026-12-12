@@ -10,8 +10,8 @@ worker and the generator's `--check` fails, so a seat never works from a ruleboo
 
 1. Read the project's `docs/TEAM.md` (the core every seat reads) and `docs/team/protocols.md` (the
    protocol read on demand). The rulebook **points to them** as `docs/TEAM.md §n` (§1, §2, §8, §9) and
-   `docs/team/protocols.md §n` (§3 to §7, §10); it never restates tiers, message syntax, the inbox,
-   git rules or the owner's report shape.
+   `docs/team/protocols.md §n` (§3 to §7, §10, §11); it never restates tiers, message syntax, the inbox,
+   git rules, the owner's report shape or how sessions are titled.
 2. Read the seat's brief, `docs/team/<team>.md`: project facts live there, not in the rulebook.
 3. Read the base rulebook it was derived from, and two or three neighbouring seats it hands off to,
    so the hand-off tables agree on both sides.

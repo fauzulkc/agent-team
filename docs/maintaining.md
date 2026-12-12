@@ -167,7 +167,7 @@ the command that fixes it; each tool takes `--check`, which exits 1 without writ
 |---|---|---|
 | `docs/seats.md` | `python3 tools/gen_seats_md.py` | the catalogue, the rulebooks' descriptions, `MERGES`, `DERIVED_ROLES`, the planner run on the test fixtures |
 | the generated files of `examples/tally/` | `python3 tools/build_tally_example.py` | a fresh scaffold run (its docstring lists which files it owns) |
-| `docs/facts.json` | `python3 tools/export_facts.py` | the catalogue, the skills' and rulebooks' descriptions, `MERGES`, `DERIVED_ROLES`, `TIERS`, `plugin.json`, `marketplace.json` |
+| `docs/facts.json` | `python3 tools/export_facts.py` | the catalogue, the skills' and rulebooks' descriptions, `MERGES`, `DERIVED_ROLES`, `WORK_TYPES`, `TIERS`, `plugin.json`, `marketplace.json` |
 | the version in `plugin.json`, `marketplace.json`, `CITATION.cff`, and the release headings of `CHANGELOG.md` | `python3 tools/bump_version.py X.Y.Z` (`--check` verifies) | the version you give it |
 
 `tools/measure_tally.py --check` is a check, not a generator: the figures `examples/walkthrough.md`

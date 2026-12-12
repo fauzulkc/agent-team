@@ -103,10 +103,14 @@ is in [CHANGELOG.md](CHANGELOG.md).
    merge or split a seat. Then it writes the team in: rulebooks, roster, a decisions register with
    your answer word for word, one brief per seat, workers and scratch space. A seat created for a role
    no catalogue seat covers gets its rulebook written before it works.
-2. **Open the CEO and the Chief of Staff**, each in a new session named after it:
+2. **Open the CEO and the Chief of Staff**, each in a new session titled with the seat's mark and
+   name — `🧭 CEO`, `🛎️ Chief of Staff`:
    `/seat-ceo catch up and work your inbox`, then `/seat-chief-of-staff catch up and work your inbox`
    (the CEO alone when the team has no Chief of Staff). Open other seats when their work comes up;
-   the seats you don't open are covered by their teams. Three to six open at once is typical.
+   the seats you don't open are covered by their teams. Three to six open at once is typical. Titled
+   this way, your sidebar reads as the roster, and a session a seat starts for one task is titled
+   with a work type instead (`✅ Fix the flaky auth test`), so you can tell a seat from a piece of
+   its work at a glance.
 3. **Talk to the Chief of Staff** (or the CEO, when there is no Chief of Staff) like a person:
    *"Freelancers keep asking for recurring invoices. Let's do it."* It comes back with only what
    needs you, in one shape: decision needed, summary, progress by objective, detail if you ask.
@@ -145,6 +149,14 @@ Community & DevRel and more. All 29, with what each does and when to seat it, ar
 - **New seats.** Four roles no catalogue seat covers are derived from a base rulebook when the repo
   calls for them (hardware and firmware, smart contracts, desktop, browser extension), and a large
   project gets one frontend seat per UI app. Each is written for its role before it works.
+- **A readable sidebar: two alphabets.** A **mark** names *who* — one per seat, unique across all 47
+  of them, and the title of the session that seat sits in (`⚙️ Engineering`). A **work type** names
+  *what* — one of 14 (`🧱` build, `🐞` bug fix, `✅` tests, `🔍` audit, `📊` measurement, `🚀`
+  release…) — and titles a session a seat starts for one task (`✅ Fix the flaky auth test`), never
+  a mark, because the nesting already says whose it is. The two sets are disjoint and `check.py`
+  keeps them that way, so a row tells you whether it is a seat or a piece of work before you read
+  the words. The same kind of work always takes the same emoji, which is what makes a long list
+  readable without a lookup.
 - **Model tiers.** Every seat's workers start at the cheapest tier that can do the job and move up only
   when work comes back half-done: edits climb Quick, Execution, Build; reading and judging climb
   Scout, Check, Research, Deep. Models are named in one place per project, so a new model is a

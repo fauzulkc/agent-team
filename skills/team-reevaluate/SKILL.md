@@ -164,9 +164,11 @@ at each milestone** goes to the same seat as a `STANDING` line naming the decisi
 
 To the owner, in plain words: what changed, **which sessions to close** (each retired or merged-away
 seat), **which to open and when** (a new seat when its work comes up, with
-`/seat-<team> catch up and work your inbox`), **who they talk to** (the Chief of Staff, or the CEO
-when none is seated now), and that **a session opened before the change holds the old rulebook**:
-reopen it or send the command again.
+`/seat-<team> catch up and work your inbox`, in a session **titled with its mark and name**),
+**which to retitle** (a seat that kept its session but changed mark or name through a merge or a
+split: give the new title, so the sidebar still reads as the roster — `docs/team/protocols.md §11`),
+**who they talk to** (the Chief of Staff, or the CEO when none is seated now), and that **a session
+opened before the change holds the old rulebook**: reopen it or send the command again.
 
 ## 10 · Commit
 

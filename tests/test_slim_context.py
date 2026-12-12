@@ -104,9 +104,13 @@ class Catalogue(unittest.TestCase):
         core = (SETUP / "templates" / "TEAM.md").read_text(encoding="utf-8")
         proto = (SETUP / "templates" / "protocols.md").read_text(encoding="utf-8")
         self.assertEqual(re.findall(r"(?m)^## (\d+) · ", core), ["1", "2", "8", "9"])
-        self.assertEqual(re.findall(r"(?m)^## (\d+) · ", proto), ["3", "4", "5", "6", "7", "10"])
+        self.assertEqual(re.findall(r"(?m)^## (\d+) · ", proto), ["3", "4", "5", "6", "7", "10", "11"])
         self.assertIn("outranks everything here", core)
         self.assertIn("The mark is identity", core)
+        # The naming rule binds on every turn, so it is in the core; the table it points to is on demand.
+        self.assertIn("The mark titles the session too", core)
+        self.assertIn("protocols §11", core)
+        self.assertIn("## 11 · Naming sessions", proto)
         self.assertIn("never read them whole", core)
         self.assertLess(len(core.encode()), 8 * 1024)
         for rule in ("No git.", "Never take a ruling for the seat.", "Stop on surprise.", "Return ten lines or fewer",
@@ -170,7 +174,7 @@ class Seated(unittest.TestCase):
         moved = re.search(r"(?ms)^## 3 · .*?(?=^## 10 · )", proto.read_text(encoding="utf-8")).group(0)
         moved = moved.replace("A new type is fine when none of these fits", "Our own type rule. A new type is fine when none of these fits")
         text = team_doc.read_text(encoding="utf-8")
-        text = re.sub(r"(?ms)^## 3 to 7 .*?(?=^## 8 · )", lambda _: moved, text)
+        text = re.sub(r"(?ms)^## 3 to 7\b.*?(?=^## 8 · )", lambda _: moved, text)
         team_doc.write_text(text, encoding="utf-8")
         roster = teamlib.roster(team_doc)
         proto.unlink()
@@ -195,7 +199,8 @@ class Seated(unittest.TestCase):
         self.assertIn("## 10 · Rules every worker follows", p)
         t = team_doc.read_text(encoding="utf-8")
         self.assertNotIn("## 6 · Talking to each other", t)
-        self.assertIn("## 3 to 7 and 10 · ", t)
+        # The pointer heading stays, whichever sections protocols.md holds by then.
+        self.assertRegex(t, r"(?m)^## 3 to 7\b[^\n]*· ")
         self.assertEqual(teamlib.roster(team_doc), roster, "the roster is untouched")
         self.assertIn("updated: scripts/gen-team-agents.py (its TIERS kept)", out)
         g = gen.read_text(encoding="utf-8")

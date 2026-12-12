@@ -157,13 +157,18 @@ each yourself. Mark anything not measured `UNVERIFIED`; never invent a path.
 
 Report in `docs/team/protocols.md §7`'s shape: the decision needed (if any), a summary, then the seats by
 objective. Then, in plain words:
-- **Open now**, each in a new session named after it: 🧭 CEO with
-  `/seat-ceo catch up and work your inbox`, then 🛎️ Chief of Staff with
+- **Open now**, each in a new session **titled with the seat's mark and name**: `🧭 CEO` with
+  `/seat-ceo catch up and work your inbox`, then `🛎️ Chief of Staff` with
   `/seat-chief-of-staff catch up and work your inbox` (the CEO alone when no Chief of Staff is
   seated). Talk to that seat like a person.
-- **Every other seat when its work comes up**, the same way: `/seat-<team> catch up and work your inbox`.
-  Name them in one line. A seat not open is covered by its team, which the other seats call (the
-  owner never spawns workers); three to six open at once is typical.
+- **Every other seat when its work comes up**, the same way, titled the same way:
+  `/seat-<team> catch up and work your inbox`. Name them in one line. A seat not open is covered by
+  its team, which the other seats call (the owner never spawns workers); three to six open at once
+  is typical.
+- **Why the titles matter:** with every session titled by its mark, the sidebar reads as the roster.
+  A session a seat later starts for one task is titled with a work type instead (`✅`, `🔍`, `🧱`…),
+  never a mark, so the owner can tell a seat from a piece of its work at a glance
+  (`docs/team/protocols.md §11`).
 - **The owner's touchpoints**, as step 3 told them (`docs/team/protocols.md §7`; the plugin's
   `docs/owner-touchpoints.md`).
 - **Say "re-evaluate the team" any time**; after each milestone is a good moment. Name a change

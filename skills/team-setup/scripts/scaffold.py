@@ -96,7 +96,9 @@ PUSH_RULE = "a seat asks the owner before each push and pushes on the owner's ye
 CEO_KEEPS = "**Kept by the 🧭 CEO while no 🛎️ Chief of Staff is seated.**"
 RETIRED = Path("docs") / "team" / "retired"
 PROTOCOLS = Path("docs") / "team" / "protocols.md"  # the on-demand half of docs/TEAM.md (§3 to §7, §10)
-TEAM_POINTER = re.compile(r"^## 3 to 7 .*?(?=^## 8 · )", re.M | re.S)  # templates/TEAM.md's table in their place
+# templates/TEAM.md's table in their place. Matched on "3 to 7" alone, not the whole heading, so adding
+# a section to protocols.md (the heading then reads "3 to 7, 10 and 11 · ") does not break the move.
+TEAM_POINTER = re.compile(r"^## 3 to 7\b.*?(?=^## 8 · )", re.M | re.S)
 VS16 = "️"
 TIER_LABELS = {
     "quick": "Haiku 5.5 (`claude-haiku-5-5`), effort low",

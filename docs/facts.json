@@ -1,6 +1,6 @@
 {
   "name": "agent-team",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "license": "MIT",
   "repository": "https://github.com/fauzulkc/agent-team",
   "homepage": "https://fauzul.com/agent-team",
@@ -497,6 +497,78 @@
       "scope": "the browser extension: permissions and store review decide what ships"
     }
   ],
+  "work_types": [
+    {
+      "emoji": "🧱",
+      "work": "build",
+      "when": "implementing a feature, or a change across several files"
+    },
+    {
+      "emoji": "🐞",
+      "work": "bug fix",
+      "when": "reproducing and fixing one defect"
+    },
+    {
+      "emoji": "🔥",
+      "work": "incident",
+      "when": "something is broken now"
+    },
+    {
+      "emoji": "🔀",
+      "work": "refactor",
+      "when": "restructuring without changing behaviour"
+    },
+    {
+      "emoji": "🧹",
+      "work": "cleanup",
+      "when": "dead code, chores, tidying a tree"
+    },
+    {
+      "emoji": "🐘",
+      "work": "migration",
+      "when": "a long move of data, code or platform"
+    },
+    {
+      "emoji": "🔗",
+      "work": "integration",
+      "when": "wiring services, APIs or packages together"
+    },
+    {
+      "emoji": "✅",
+      "work": "tests",
+      "when": "writing or fixing tests, running a verification leg"
+    },
+    {
+      "emoji": "🔍",
+      "work": "audit",
+      "when": "reviewing work, a findings pass, a rule-by-rule check"
+    },
+    {
+      "emoji": "📊",
+      "work": "measurement",
+      "when": "profiling, metrics, an analysis of numbers"
+    },
+    {
+      "emoji": "💡",
+      "work": "research",
+      "when": "investigating a question, comparing options"
+    },
+    {
+      "emoji": "⚡",
+      "work": "spike",
+      "when": "a throwaway prototype or a feasibility check"
+    },
+    {
+      "emoji": "📝",
+      "work": "writing",
+      "when": "docs, a brief, a write-up, outward copy"
+    },
+    {
+      "emoji": "🚀",
+      "work": "release",
+      "when": "a deploy, a publication, a ship"
+    }
+  ],
   "tiers": [
     {
       "tier": "quick",
@@ -546,6 +618,7 @@
     "merged_seats": 8,
     "derived_roles": 4,
     "skills": 2,
-    "tiers": 7
+    "tiers": 7,
+    "work_types": 14
   }
 }

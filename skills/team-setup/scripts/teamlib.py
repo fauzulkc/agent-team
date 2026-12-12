@@ -65,6 +65,54 @@ DERIVED_ROLES = {
 
 MARK_RE = re.compile(r"^\S+")
 
+# Two alphabets, kept disjoint on purpose. A **mark** names *who*: one seat, and the session that seat
+# sits in (`⚙️ Engineering`). A **work type** names *what*: one task session a seat starts under itself
+# (`✅ Fix the flaky auth test`). Because no emoji is in both sets, a sidebar row says at a glance
+# whether it is a seat or a piece of that seat's work, and the indentation already says whose work it
+# is, so a task session never repeats its seat's mark. Reuse is the point: the same kind of work takes
+# the same emoji every time, so the set stays small enough to read without a lookup. A new entry goes
+# here, never in a rulebook, and check.py fails if it collides with any mark.
+WORK_TYPES = {
+    "🧱": {"work": "build", "when": "implementing a feature, or a change across several files"},
+    "🐞": {"work": "bug fix", "when": "reproducing and fixing one defect"},
+    "🔥": {"work": "incident", "when": "something is broken now"},
+    "🔀": {"work": "refactor", "when": "restructuring without changing behaviour"},
+    "🧹": {"work": "cleanup", "when": "dead code, chores, tidying a tree"},
+    "🐘": {"work": "migration", "when": "a long move of data, code or platform"},
+    "🔗": {"work": "integration", "when": "wiring services, APIs or packages together"},
+    "✅": {"work": "tests", "when": "writing or fixing tests, running a verification leg"},
+    "🔍": {"work": "audit", "when": "reviewing work, a findings pass, a rule-by-rule check"},
+    "📊": {"work": "measurement", "when": "profiling, metrics, an analysis of numbers"},
+    "💡": {"work": "research", "when": "investigating a question, comparing options"},
+    "⚡": {"work": "spike", "when": "a throwaway prototype or a feasibility check"},
+    "📝": {"work": "writing", "when": "docs, a brief, a write-up, outward copy"},
+    "🚀": {"work": "release", "when": "a deploy, a publication, a ship"},
+}
+
+
+def norm_mark(mark: str) -> str:
+    """A mark compared without the U+FE0F variation selector, so ⚙ and ⚙️ are one mark."""
+    return mark.replace("️", "")
+
+
+def work_type_rows() -> list[tuple[str, str, str]]:
+    """(emoji, work, when) in the order a reader scans them: making, checking, knowing, shipping."""
+    return [(e, v["work"], v["when"]) for e, v in WORK_TYPES.items()]
+
+
+def work_type_conflicts(reserved: dict[str, str]) -> list[str]:
+    """Work-type emoji that collide with a seat mark. `reserved` is normalised mark -> what holds it.
+
+    Callers own the reserved set because the split marks live in plan.py; this keeps teamlib free of
+    an import cycle while the check stays one function.
+    """
+    out = []
+    for emoji in WORK_TYPES:
+        holder = reserved.get(norm_mark(emoji))
+        if holder:
+            out.append(f"{emoji} is both the {WORK_TYPES[emoji]['work']} work type and {holder}")
+    return out
+
 
 def catalogue() -> dict[str, dict[str, str]]:
     """team -> row (mark, seat, skill, team, kind, register, reports_to, when), in catalogue order."""

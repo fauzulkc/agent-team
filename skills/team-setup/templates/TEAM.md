@@ -30,6 +30,13 @@ and never hand-edit a generated agent file.
 **The mark is identity.** Every message a seat sends, every stop line and every report opens with its
 mark and name (`⚙️ Engineering`). A worker signs as its seat's team (`⚙️ Engineering team`).
 
+**The mark titles the session too, and only a seat's own.** A seat sits in a session titled
+`<mark> <Seat>` (`⚙️ Engineering`), so the sidebar reads as this roster. A session a seat **starts for
+one task** is titled with a **work type** instead, never with a mark: `✅ Fix the flaky auth test`,
+`🔍 Audit the pricing copy`. The two alphabets never overlap, so a row is either a seat or one piece
+of work, and the nesting already says whose — a task session never repeats its seat's mark. The work
+types are a closed list (protocols §11): the same kind of work takes the same emoji every time.
+
 **Open a seat** in a new session named after it, with its skill as the first message:
 `/seat-engineering catch up and work your inbox`. The owner keeps the CEO and the Chief of Staff
 open (the CEO alone when no Chief of Staff is seated) and opens every other seat when its work comes
@@ -67,7 +74,7 @@ The tiers keep the typing and the reading cheap.
 
 ---
 
-## 3 to 7 and 10 · In [docs/team/protocols.md](team/protocols.md), read when a step needs them
+## 3 to 7, 10 and 11 · In [docs/team/protocols.md](team/protocols.md), read when a step needs them
 
 | § | Read it before |
 |---|---|
@@ -77,6 +84,7 @@ The tiers keep the typing and the reading cheap.
 | 6 · Talking to each other | any message to a seat, a stop line, **and every commit or push** (the shared-tree rules and the push rule) |
 | 7 · Talking to the owner | any report to the owner, or deciding whether to ask them |
 | 10 · Rules every worker follows | you are a worker: `<team>-worker` reads it before its task |
+| 11 · Naming sessions | starting a session for a task, or retitling one whose work has changed |
 
 ---
 

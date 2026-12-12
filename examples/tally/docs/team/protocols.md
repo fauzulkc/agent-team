@@ -188,3 +188,50 @@ A worker is *its seat's team*: it works under that seat's rulebook, never as the
    `<date> · <mark> <seat> team (called by <caller's mark and seat>) → <mark> <seat> · <RESULT or PROPOSAL> · <the task and its result> · <run log path>`.
 8. **Stop on surprise.** A failed precondition, a peer editing the same file, a rule that conflicts
    with the contract, or a service that is down: stop and report. Never work around it.
+
+---
+
+## 11 · Naming sessions
+
+**The sidebar is the only place the whole team is visible at once,** so a title is read far more
+often than it is written. Two alphabets carry it, and they never overlap.
+
+**A seat's own session** is titled `<mark> <Seat>` and nothing else: `⚙️ Engineering`, `🧭 CEO`. The
+list of open sessions then reads as `docs/TEAM.md §1`. A seat's mark changes only when the seat does
+(merged, split or retired: `team-reevaluate` retitles it).
+
+**A session a seat starts for one task** is titled `<work type> <what it does>`, in a few plain
+words: `✅ Fix the flaky auth test`, `🐘 Move the run logs off the API box`. **Never a mark** — the
+nesting already says which seat started it, so a mark there would say the same thing twice and cost
+the row its one piece of new information.
+
+| Work type | Means | Use it for |
+|---|---|---|
+| 🧱 | build | implementing a feature, or a change across several files |
+| 🐞 | bug fix | reproducing and fixing one defect |
+| 🔥 | incident | something is broken now |
+| 🔀 | refactor | restructuring without changing behaviour |
+| 🧹 | cleanup | dead code, chores, tidying a tree |
+| 🐘 | migration | a long move of data, code or platform |
+| 🔗 | integration | wiring services, APIs or packages together |
+| ✅ | tests | writing or fixing tests, running a verification leg |
+| 🔍 | audit | reviewing work, a findings pass, a rule-by-rule check |
+| 📊 | measurement | profiling, metrics, an analysis of numbers |
+| 💡 | research | investigating a question, comparing options |
+| ⚡ | spike | a throwaway prototype or a feasibility check |
+| 📝 | writing | docs, a brief, a write-up, outward copy |
+| 🚀 | release | a deploy, a publication, a ship |
+
+1. **Exactly one emoji, always first.** Two emoji in a title read as decoration and stop the row
+   being scannable.
+2. **Pick by what the work is, never for variety.** The same kind of work takes the same emoji every
+   time: that repetition is what makes the set readable without this table. Two rows sharing an
+   emoji is correct and says "same kind of job".
+3. **The list is closed.** Where nothing fits, take the nearest entry; never invent one. A genuinely
+   missing work type is a change to `WORK_TYPES` in the plugin's `teamlib.py`, proposed to the owner
+   like any other, so every project keeps the same alphabet.
+4. **Retitle when the work changes type, not when it merely moves on.** A session that started as
+   `⚡ Try a queue for the imports` and became the real thing is retitled `🧱 …`; one that is simply
+   further along keeps its title.
+5. **A worker is not a session.** Tiers and `<team>-worker` run inside a seat's session and have no
+   title of their own; they sign as their seat's team (§10.4).

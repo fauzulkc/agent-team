@@ -16,7 +16,7 @@ and reversible decisions, never from cutting truth.
 | Layer | Lives in | Owned by | Changes when |
 |---|---|---|---|
 | **Role rulebooks** (how a seat thinks and works) | `.claude/skills/seat-<team>/`: a slim core `SKILL.md` and `references/` read on demand, copied from the catalogue, composed for a merged seat, or derived and then written for a new role | the plugin for catalogue and merged seats (refreshed with *"sync the team's rulebooks"*); the project for a derived one, for one it edited, and for one it had before setup | the plugin improves a role, or a new role is written |
-| **Shared protocol** (the roster, tiers and truth rules every seat reads; then dispatch, who to call, inbox, message syntax, how to report, when to ask you, and the worker rules, read on demand) | `docs/TEAM.md` (the core) and `docs/team/protocols.md` | the project | you change a team-wide rule |
+| **Shared protocol** (the roster, tiers and truth rules every seat reads; then dispatch, who to call, inbox, message syntax, how to report, when to ask you, the worker rules, and how sessions are titled, read on demand) | `docs/TEAM.md` (the core) and `docs/team/protocols.md` | the project | you change a team-wide rule |
 | **Decisions** (what you and the CEO ruled) | `docs/DECISIONS.md` | the CEO records; you decide what only you may | a decision lands; it outranks everything |
 | **Seat briefs** (this project's facts for each seat: registers, paths, commands, traps, done-when) | `docs/team/<team>.md` | each seat keeps its own | a seat learns something about this project |
 | **Workers** (each seat's own team, and six shared tiers) | `.claude/agents/*.md`, generated | `scripts/gen-team-agents.py` from the roster | the roster or a model changes |
@@ -286,6 +286,25 @@ STANDING, OWNER ANSWER, PROPOSAL, OBJECTION, FYI, STOP) cover the traffic. Anyth
 once goes into `scratchpad/team/shared/` and is cited by path, which keeps messages short.
 
 To you, never codes: plain words, decisions first. See [owner-touchpoints.md](owner-touchpoints.md).
+
+## Reading the sidebar: two alphabets
+
+A team is a lot of sessions, and the sidebar is the only place you see all of them at once. So the
+emoji on a session title is load-bearing, and there are **two sets that never overlap**:
+
+- **A mark names *who*.** Each seat has one, unique across the catalogue, the merges, the derived
+  roles and the split seats — 47 marks in all. A seat sits in a session titled `<mark> <Seat>`, so
+  your open sessions read as the roster in `docs/TEAM.md §1`: `🧭 CEO`, `⚙️ Engineering`, `📐 Design`.
+- **A work type names *what*.** When a seat starts a session for one task, that session is titled
+  with one of **14 work types** instead — `🧱` build, `🐞` bug fix, `✅` tests, `🔍` audit, `🚀`
+  release, and so on — never with a mark: `✅ Fix the flaky auth test`.
+
+Because the sets are disjoint, a row tells you which of the two it is before you read the words, and
+the nesting already says which seat owns a task session, so a task never repeats its seat's mark.
+The work types are a closed list in `teamlib.py` (`WORK_TYPES`), published in `docs/facts.json` and
+copied into every seated project as `docs/team/protocols.md` §11; `check.py` fails if a new seat mark
+ever collides with one. **Reuse is the point:** the same kind of work takes the same emoji every
+time, which is what lets you read a long list without a lookup table.
 
 ## Capacity: what to expect
 

@@ -53,7 +53,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import re  # noqa: E402
 
-from teamlib import ALWAYS, CHECK_SEATS, DERIVED_ROLES, MERGES, catalogue  # noqa: E402
+from teamlib import ALWAYS, CHECK_SEATS, DERIVED_ROLES, MERGES, catalogue, norm_mark  # noqa: E402
 if hasattr(sys.stdout, "reconfigure"):  # Windows consoles default to cp1252; seat marks need UTF-8
     sys.stdout.reconfigure(encoding="utf-8"); sys.stderr.reconfigure(encoding="utf-8")
 
@@ -244,9 +244,22 @@ def apply_merges(seats: dict[str, str], groups, scan: dict) -> list[dict]:
     return out
 
 
-def norm_mark(mark: str) -> str:
-    """A mark compared without the U+FE0F variation selector."""
-    return mark.replace("\ufe0f", "")
+def reserved_marks() -> dict[str, str]:
+    """Normalised mark -> what holds it, over every mark a seat can ever carry.
+
+    The work-type alphabet is checked against this, so a new seat can never take an emoji that
+    already means a kind of work (and the reverse).
+    """
+    out = {}
+    for row in catalogue().values():
+        out[norm_mark(row["mark"])] = f"the {row['seat']} seat's mark"
+    for merge in MERGES.values():
+        out.setdefault(norm_mark(merge["mark"]), f"the {merge['seat']} merge's mark")
+    for derived in DERIVED_ROLES.values():
+        out.setdefault(norm_mark(derived["mark"]), f"the {derived['seat']} role's mark")
+    for mark in SPLIT_MARKS:
+        out.setdefault(norm_mark(mark), "a split seat's mark (SPLIT_MARKS)")
+    return out
 
 
 def split_marks(taken=()) -> list[str]:

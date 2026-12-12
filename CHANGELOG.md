@@ -9,6 +9,31 @@ version; a new seat, flag or skill is a minor one; fixes and wording are a patch
 
 Nothing yet.
 
+## 1.5.0 — 2026-12-13
+
+**A readable sidebar: marks name who, work types name what.** A team is many sessions, and the
+sidebar is the only place you see them all at once, so the emoji on a session title now carries
+meaning by rule rather than by habit.
+
+- **A seat's session is titled with its mark and name** (`⚙️ Engineering`), so your open sessions
+  read as the roster in `docs/TEAM.md` §1. `team-setup` says so when it hands over, and
+  `team-reevaluate` names the sessions to retitle when a merge or a split changes a seat's mark.
+- **A session a seat starts for one task is titled with a work type instead** — a closed list of 14
+  (`🧱` build, `🐞` bug fix, `🔥` incident, `🔀` refactor, `🧹` cleanup, `🐘` migration, `🔗`
+  integration, `✅` tests, `🔍` audit, `📊` measurement, `💡` research, `⚡` spike, `📝` writing,
+  `🚀` release) — and **never with a mark**: the nesting already says which seat owns it, so a mark
+  there would spend the row's one piece of new information saying it twice.
+- **The two alphabets are disjoint, and stay that way.** `WORK_TYPES` in
+  `skills/team-setup/scripts/teamlib.py` is the one source; `check.py` fails if a work type ever
+  collides with any of the 47 seat marks (catalogue, merges, derived roles, split seats) or goes
+  missing from the protocol table a seated project reads.
+- **Where it binds:** `docs/TEAM.md` §1 carries the rule for every turn, and the new
+  `docs/team/protocols.md` §11 carries the table and the five naming rules, read when a seat starts
+  or retitles a session. Rulebooks point at §11 and never restate it, so the per-turn context a
+  seated team pays is unchanged.
+- `docs/facts.json` publishes `work_types` and counts them, for sites and tools that read the fact
+  sheet.
+
 ## 1.4.0 — 2026-10-24
 
 **Same rules, far less context on every turn.** Audits of four seated projects found the team was
