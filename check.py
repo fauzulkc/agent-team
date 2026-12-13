@@ -3,9 +3,12 @@
 
     python3 check.py            exit 1 on any problem
 
-Per seat rulebook: frontmatter name and a description of at most 700 characters, the mark on the
-description and the H1, the seven `## n · ` sections once each and in order, 130 to 200 lines (both
-limits from skills/team-setup/references/seat-contract.md), every "From … → …" shift in section 2
+Per seat rulebook (a core SKILL.md and its references/, limits from
+skills/team-setup/references/seat-contract.md): frontmatter name and a description of at most 350
+characters that opens with the mark, holds its triggers after "Use" and names no other seat's skill; the
+mark on the H1; a core of at most 10 KiB holding §0, §1, the "Read on demand" index, §5 and §6, and
+references/thinking.md, method.md and team.md holding §2, §3 and §4, each named in the index; the
+seven `## n · ` sections once each and in order across them, 130 to 240 lines in all; every "From … → …" shift in section 2
 naming its source in brackets, every mark written before a catalogue seat's name matching the
 catalogue (`🧠 ML engineer`, never another emoji), short names included (`🌱 Community`, `📣 SEO`: a
 name's first word, or the part before " & " or ","), no model names, no project words.
@@ -16,6 +19,8 @@ small throwaway projects): docs/seats.md (tools/gen_seats_md.py, from the catalo
 the planner run on the test fixtures) and the generated files of examples/tally/
 (tools/build_tally_example.py, from a fresh scaffold run), and docs/facts.json (tools/export_facts.py, the
 fact sheet a website reads). A stale one fails with the command that fixes it.
+Then the two alphabets: no work type in teamlib's WORK_TYPES shares an emoji with any seat mark
+(catalogue, merge, derived or split), and every work type appears in the protocols template's §11 table.
 Last, the version is one fact (tools/bump_version.py): .claude-plugin/plugin.json, marketplace.json and the
 newest released CHANGELOG.md heading carry the same version, and '## Unreleased' opens the changelog.
 The behaviour of the scripts is tested separately: `python3 -m unittest discover -s tests -v`.
@@ -72,8 +77,11 @@ for _seat in SEAT_MARK:
 SHORT_NAME = {k: next(iter(v)) for k, v in _shorts.items() if len(v) == 1 and k not in SEAT_MARK and k not in _composed}
 _names = sorted(set(SEAT_MARK) | _composed | set(SHORT_NAME), key=len, reverse=True)
 MARKED_NAME = re.compile(r"(\S+)[ \u00a0]\**(" + "|".join(re.escape(n) for n in _names) + r")(?![\w])")
-LINES = (130, 200)  # a rulebook's length, from references/seat-contract.md
-DESCRIPTION_MAX = 700  # a rulebook's description, from references/seat-contract.md
+LINES = (130, 240)  # a rulebook's length, core and references together, from references/seat-contract.md
+DESCRIPTION_MAX = 350  # a rulebook's description, listed on every turn, from references/seat-contract.md
+CORE_MAX = 10 * 1024  # a rulebook's SKILL.md, preloaded into every worker, from references/seat-contract.md
+REFERENCES = {2: "thinking.md", 3: "method.md", 4: "team.md"}  # the sections a core keeps in references/
+TOP_DESCRIPTION_MAX = 600  # team-setup's and team-reevaluate's
 
 
 def is_mark_char(ch: str) -> bool:
@@ -127,7 +135,30 @@ for mark, seat, skill in rows:
     p = []
     if not f.is_file():
         print(f"{mark} {skill}: MISSING"); bad += 1; continue
-    s = f.read_text(encoding="utf-8")
+    core = f.read_text(encoding="utf-8")
+    refs = {}
+    for n, ref in REFERENCES.items():
+        rf = f.parent / "references" / ref
+        if not rf.is_file():
+            p.append(f"no references/{ref}")
+            continue
+        refs[n] = rf.read_text(encoding="utf-8")
+        if re.findall(r"(?m)^## (\d) · ", refs[n]) != [str(n)]:
+            p.append(f"references/{ref} does not hold §{n} alone")
+        if f"`{ref}`, §{n}" not in core:
+            p.append(f"the core's index does not name references/{ref}")
+    extra = sorted(x.name for x in (f.parent / "references").glob("*") if x.name not in REFERENCES.values()) \
+        if (f.parent / "references").is_dir() else []
+    if extra:
+        p.append(f"references/ holds files the index does not name: {', '.join(extra)}")
+    if len(core.encode()) > CORE_MAX:
+        p.append(f"core SKILL.md {len(core.encode())} bytes, over {CORE_MAX}")
+    if "## Read on demand" not in core:
+        p.append("the core has no 'Read on demand' index")
+    if [int(x) for x in re.findall(r"(?m)^## (\d) · ", core)] != [0, 1, 5, 6]:
+        p.append("the core does not hold exactly §0, §1, §5 and §6")
+    # the whole rulebook, in section order, for the checks below
+    s = core.replace("## Read on demand", "\n".join(refs.get(n, "") for n in (2, 3, 4)) + "\n## Read on demand", 1)
     fm = re.match(r"---\n(.*?)\n---\n", s, re.S)
     if not fm:
         p.append("no frontmatter")
@@ -141,6 +172,10 @@ for mark, seat, skill in rows:
             p.append("description does not open with the mark")
         if len(desc) > DESCRIPTION_MAX:
             p.append(f"description {len(desc)} chars, over {DESCRIPTION_MAX}")
+        if ". Use " not in desc:
+            p.append("description has no 'Use …' triggers")
+        if re.search(r"seat-[a-z]", desc):
+            p.append("description names a seat skill, which may not be seated")
     h1 = re.search(r"^# (.*)$", s[fm.end():] if fm else s, re.M)
     if not h1 or not h1.group(1).startswith(mark):
         p.append("H1 does not open with the mark")
@@ -207,8 +242,8 @@ for skill, required in (("team-setup", True), ("team-reevaluate", False)):
     d = re.search(r'^description:\s*"(.*)"\s*$', fm.group(1), re.M | re.S) if fm else None
     if not d or not d.group(1).strip():
         p.append("no description")
-    elif len(d.group(1).replace('\\"', '"')) > 1024:
-        p.append(f"description {len(d.group(1))} chars")
+    elif len(d.group(1).replace('\\"', '"')) > TOP_DESCRIPTION_MAX:
+        p.append(f"description {len(d.group(1))} chars, over {TOP_DESCRIPTION_MAX}")
     if MODEL.search(s):
         p.append("names a model")
     bad += bool(p)
@@ -248,6 +283,30 @@ try:
         print("docs/facts.json: current")
 except Exception as e:  # noqa: BLE001
     print(f"docs/facts.json: tools/export_facts.py failed: {type(e).__name__}: {e}"); bad += 1
+# The two alphabets: a seat's mark names who, a work type names what one task session does. They must
+# stay disjoint, or a sidebar row stops saying which of the two it is. Every work type must also be in
+# the protocols template's §11 table, which is the copy a seated project actually reads.
+try:
+    import plan as _planner  # noqa: E402
+    import teamlib as _teamlib  # noqa: E402
+    conflicts = _teamlib.work_type_conflicts(_planner.reserved_marks())
+    for conflict in conflicts:
+        print(f"work types: {conflict}")
+    bad += bool(conflicts)
+    protocols = (ROOT / "skills" / "team-setup" / "templates" / "protocols.md").read_text(encoding="utf-8")
+    if "## 11 · Naming sessions" not in protocols:
+        print("work types: templates/protocols.md has no '## 11 · Naming sessions' section"); bad += 1
+        missing = []
+    else:
+        missing = [e for e in _teamlib.WORK_TYPES if f"| {e} |" not in protocols]
+    for emoji in missing:
+        print(f"work types: {emoji} ({_teamlib.WORK_TYPES[emoji]['work']}) is not in protocols.md §11's table")
+    bad += bool(missing)
+    if not conflicts and not missing and "## 11 · Naming sessions" in protocols:
+        print(f"work types: {len(_teamlib.WORK_TYPES)} in protocols §11, none colliding with "
+              f"{len(_planner.reserved_marks())} seat marks")
+except Exception as e:  # noqa: BLE001
+    print(f"work types: check failed: {type(e).__name__}: {e}"); bad += 1
 try:
     import bump_version  # noqa: E402
     version_problems = bump_version.problems(ROOT)

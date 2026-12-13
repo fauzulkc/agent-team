@@ -51,8 +51,9 @@ file.
 
 **The seat contract.** A rulebook change keeps
 [skills/team-setup/references/seat-contract.md](../skills/team-setup/references/seat-contract.md):
-the seven `## n · ` sections in order, the catalogue's mark on the description and the H1, 130 to 200
-lines, a description of at most 700 characters, a bracketed source on every section 2 shift, a reason
+the seven `## n · ` sections in order across the core `SKILL.md` (§0, §1, §5, §6 and the "Read on
+demand" index, at most 10 KiB) and `references/` (§2 to §4), the catalogue's mark on the description and
+the H1, 130 to 240 lines, a description of at most 350 characters that names no other seat, a bracketed source on every section 2 shift, a reason
 on every rule, and hand-off tables that agree on both sides. `check.py` enforces the countable parts;
 the reasons and the hand-offs are yours to read.
 
@@ -166,7 +167,7 @@ the command that fixes it; each tool takes `--check`, which exits 1 without writ
 |---|---|---|
 | `docs/seats.md` | `python3 tools/gen_seats_md.py` | the catalogue, the rulebooks' descriptions, `MERGES`, `DERIVED_ROLES`, the planner run on the test fixtures |
 | the generated files of `examples/tally/` | `python3 tools/build_tally_example.py` | a fresh scaffold run (its docstring lists which files it owns) |
-| `docs/facts.json` | `python3 tools/export_facts.py` | the catalogue, the skills' and rulebooks' descriptions, `MERGES`, `DERIVED_ROLES`, `TIERS`, `plugin.json`, `marketplace.json` |
+| `docs/facts.json` | `python3 tools/export_facts.py` | the catalogue, the skills' and rulebooks' descriptions, `MERGES`, `DERIVED_ROLES`, `WORK_TYPES`, `TIERS`, `plugin.json`, `marketplace.json` |
 | the version in `plugin.json`, `marketplace.json`, `CITATION.cff`, and the release headings of `CHANGELOG.md` | `python3 tools/bump_version.py X.Y.Z` (`--check` verifies) | the version you give it |
 
 `tools/measure_tally.py --check` is a check, not a generator: the figures `examples/walkthrough.md`

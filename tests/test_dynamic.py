@@ -581,8 +581,15 @@ class ScaffoldTests(unittest.TestCase):
                 self.assertIn(f"### As {row['mark']} {row['seat']}", text, f"{m['team']} lost {member}")
                 self.assertEqual(text.count(f"*As {row['mark']} {row['seat']}:*"), 1,
                                  f"{m['team']}: one preamble line for {member}")
-            for n in range(7):
+            for n in (0, 1, 5, 6):  # the core; §2 to §4 are each member's references
                 self.assertRegex(text, rf"(?m)^## {n} · ", f"{m['team']} has no section {n}")
+            folder = root / ".claude" / "skills" / f"seat-{m['team']}"
+            for member in m["of"]:
+                self.assertIn(f".claude/skills/seat-{m['team']}/references/{member}/", text,
+                              f"{m['team']}: {member}'s index points at its own references")
+                for n, ref in ((2, "thinking.md"), (3, "method.md"), (4, "team.md")):
+                    body = (folder / "references" / member / ref).read_text(encoding="utf-8")
+                    self.assertRegex(body, rf"(?m)^## {n} · ", f"{m['team']}: {member}'s {ref}")
             entry = lock[f"seat-{m['team']}"]
             self.assertEqual((entry["origin"], entry["seat"], entry["mark"]),
                              ("merge:" + "+".join(m["of"]), m["seat"], m["mark"]))
@@ -1037,7 +1044,10 @@ class MonorepoFullTests(unittest.TestCase):
             self.assertTrue((root / ".claude" / "agents" / f"{s['team']}-worker.md").is_file())
 
     def test_a_derived_rulebook_points_at_its_own_paths(self):
-        text = (self.root / ".claude" / "skills" / "seat-hardware" / "SKILL.md").read_text(encoding="utf-8")
+        folder = self.root / ".claude" / "skills" / "seat-hardware"
+        refs = sorted((folder / "references").glob("*.md"))
+        self.assertEqual([p.name for p in refs], ["method.md", "team.md", "thinking.md"], "the base's references come too")
+        text = "\n".join(p.read_text(encoding="utf-8") for p in [folder / "SKILL.md"] + refs)  # the whole rulebook
         banner = [l for l in text.splitlines() if "AUTHORING NEEDED" in l]
         self.assertEqual(len(banner), 1)
         self.assertTrue(banner[0].startswith(f"> **AUTHORING NEEDED. Do not act under this rulebook:** it was copied "

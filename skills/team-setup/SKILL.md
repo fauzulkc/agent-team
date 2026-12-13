@@ -1,6 +1,6 @@
 ---
 name: team-setup
-description: "🧩 Seat an AI team in any project: scans the repo, offers three team sizes (lean, recommended, full) from a catalogue of 29 roles (CEO, Chief of Staff, Product, Engineering, Frontend, Mobile, Testing, Platform, Research, Bar Raiser, Design, Sales, Security, Data, ML, Docs and more), merges roles into one session for a small project, splits or creates seats for a large one, then writes docs/TEAM.md, a decision register, a brief and a rulebook per seat, and each seat's workers. Use when the user says \"set up the team\", \"seat the team\", \"team setup\" or \"bring the seats to this project\", adds, merges or splits a seat while the team is being chosen, or says \"sync the team's rulebooks\", \"refresh the rulebooks\" or \"update the seats after a plugin update\". Do NOT use to act as a seat (its seat-<role> skill), to change a decision, or to change a seated team: adding, retiring, merging, splitting or resizing is team-reevaluate."
+description: "🧩 Seat an AI team in any project: scans the repo, offers lean, recommended and full teams from a catalogue of 29 roles, merges roles for a small project or splits them for a large one, then writes docs/TEAM.md, the decision register, and each seat's brief, rulebook and workers. Use when the user says \"set up the team\", \"seat the team\", \"team setup\" or \"bring the seats to this project\", or \"sync the team's rulebooks\", \"refresh the rulebooks\" or \"update the seats after a plugin update\". Not for acting as a seat or changing a seated team (team-reevaluate)."
 ---
 
 # 🧩 Team setup
@@ -9,8 +9,11 @@ Seats a team of AI sessions in the current project. **The roles** are the 29 `se
 rulebooks in this skill's `seats/` folder; setup **copies the chosen ones into the project's
 `.claude/skills/`**, composes a merged rulebook where one session holds several roles, and derives a
 new one where no catalogue role fits, so anyone who clones the project has the seats. **The project
-facts** stay local (`docs/TEAM.md`, `docs/DECISIONS.md`, `docs/team/<team>.md`, `.claude/agents/`). A
-seat is a session the owner opens with its skill; it runs its own workers on cheaper tiers.
+facts** stay local (`docs/TEAM.md`, `docs/team/protocols.md`, `docs/DECISIONS.md`, `docs/team/<team>.md`,
+`.claude/agents/`). A seat is a session the owner opens with its skill; it runs its own workers on cheaper
+tiers. **Context stays small on purpose:** a rulebook is a slim core `SKILL.md` (what binds on every
+task) plus `references/` read on demand; `docs/TEAM.md` is the core every seat reads, and
+`docs/team/protocols.md` is read at the section a step names; a worker preloads only its seat's core.
 
 This skill's folder is `${CLAUDE_SKILL_DIR}`. `scripts/`: `scan.py`, `plan.py`, `scaffold.py`,
 `seatgen.py` (merged and derived rulebooks), `gen-team-agents.py` (copied into the project) and
@@ -67,7 +70,7 @@ In the same question, two settings in plain words, each with its recommendation:
   code repository on its own once the checks pass, or ask you each time? (Recommended: ask me each
   time.)" The owner may also say they upload it themselves.
 
-Then, in plain lines (`docs/TEAM.md §7`'s shape, no codes, no team slugs): **what they will be asked
+Then, in plain lines (`docs/team/protocols.md §7`'s shape, no codes, no team slugs): **what they will be asked
 from now on** (anything outward, any spend, prices, legal and irreversible acts, real forks, new
 scope) and not (everything reversible in scope); and **what happens next**: this session writes the
 team in and finishes setup, then the owner opens seats in new sessions, the CEO and the Chief of
@@ -106,10 +109,11 @@ python3 ${CLAUDE_SKILL_DIR}/scripts/scaffold.py --root <project> --plan <project
   --record "<the owner's answer, verbatim>" --question "<the question asked, in one line>"
 ```
 
-It writes `docs/TEAM.md` (the roster), `docs/DECISIONS.md` with the owner's question and words as a
+It writes `docs/TEAM.md` (the roster and the core), `docs/team/protocols.md` (dispatch, calls, messages,
+the owner, the worker rules), `docs/DECISIONS.md` with the owner's question and words as a
 decision row, a brief per seat, the tracker and owner-questions (kept by the Chief of Staff, or the
-CEO when none is seated), each rulebook in
-`.claude/skills/` (origin, hash and seated date in `docs/team/seat-skills.lock`), the generator and
+CEO when none is seated), each rulebook folder in
+`.claude/skills/` (core and references; origin, hash and seated date in `docs/team/seat-skills.lock`), the generator and
 `.claude/agents/`, a gitignored `scratchpad/team/` and a `CLAUDE.md` pointer. **It never overwrites a
 file** (it says what it skipped); `--force` only on the owner's word. **A refusal changes nothing:**
 `nothing was changed:` and one line per cause (a mark two seats share, a role two seats would hold);
@@ -123,8 +127,8 @@ fix the plan and rerun. `NEEDS AUTHORING` names each derived seat: no worker unt
 2. Research the role (three to five searches on how the best operator of it works at a fast,
    early-stage company); cite only what you opened. A split shares its base's role: research only
    what differs, and name the sibling in §0.
-3. Rewrite `.claude/skills/seat-<team>/SKILL.md` to the contract's seven sections; delete the
-   `AUTHORING NEEDED` banner line last.
+3. Rewrite `.claude/skills/seat-<team>/SKILL.md` (the slim core) and its `references/` to the
+   contract's seven sections; delete the `AUTHORING NEEDED` banner line last.
 4. In the project, run `python3 scripts/gen-team-agents.py` (it writes the seat's worker now that the
    rulebook is its own), then `python3 scripts/gen-team-agents.py --check` until it passes.
 
@@ -151,16 +155,21 @@ each yourself. Mark anything not measured `UNVERIFIED`; never invent a path.
 
 ## 8 · Hand over to the owner
 
-Report in `docs/TEAM.md §7`'s shape: the decision needed (if any), a summary, then the seats by
+Report in `docs/team/protocols.md §7`'s shape: the decision needed (if any), a summary, then the seats by
 objective. Then, in plain words:
-- **Open now**, each in a new session named after it: 🧭 CEO with
-  `/seat-ceo catch up and work your inbox`, then 🛎️ Chief of Staff with
+- **Open now**, each in a new session **titled with the seat's mark and name**: `🧭 CEO` with
+  `/seat-ceo catch up and work your inbox`, then `🛎️ Chief of Staff` with
   `/seat-chief-of-staff catch up and work your inbox` (the CEO alone when no Chief of Staff is
   seated). Talk to that seat like a person.
-- **Every other seat when its work comes up**, the same way: `/seat-<team> catch up and work your inbox`.
-  Name them in one line. A seat not open is covered by its team, which the other seats call (the
-  owner never spawns workers); three to six open at once is typical.
-- **The owner's touchpoints**, as step 3 told them (`docs/TEAM.md §7`; the plugin's
+- **Every other seat when its work comes up**, the same way, titled the same way:
+  `/seat-<team> catch up and work your inbox`. Name them in one line. A seat not open is covered by
+  its team, which the other seats call (the owner never spawns workers); three to six open at once
+  is typical.
+- **Why the titles matter:** with every session titled by its mark, the sidebar reads as the roster.
+  A session a seat later starts for one task is titled with a work type instead (`✅`, `🔍`, `🧱`…),
+  never a mark, so the owner can tell a seat from a piece of its work at a glance
+  (`docs/team/protocols.md §11`).
+- **The owner's touchpoints**, as step 3 told them (`docs/team/protocols.md §7`; the plugin's
   `docs/owner-touchpoints.md`).
 - **Say "re-evaluate the team" any time**; after each milestone is a good moment. Name a change
   directly too ("add Sales to the team"); after a plugin update, say "sync the team's rulebooks".
@@ -177,21 +186,27 @@ Commit the setup with explicit paths (`git add <paths>`, then `git commit -o <pa
   cuts against it. Every change is a decision row; **never add or remove a roster row by hand.**
 - **Sync** ("sync the team's rulebooks", after a plugin update):
   `python3 ${CLAUDE_SKILL_DIR}/scripts/scaffold.py --root <project> --sync`. It refreshes every
-  catalogue copy the project has not edited and recomposes every merged seat from its members' new
-  rulebooks unless edited (`docs/team/seat-skills.lock` holds each copy's origin and hash); derived
-  rulebooks and the project's own are never touched. `updated:` and `missing, re-created:` name what
-  changed; `kept (edited in this project)`, `not tracked`, `not synced` and `still needs authoring`
-  each need a look. **Tell the owner which seats' rulebooks changed**, by mark and name, and that a
-  session of those seats opened before the sync holds the old rulebook: reopen it, or send
-  `/seat-<team> catch up and work your inbox` again. **Sync leaves the generator and the protocol
-  alone:** carry this skill's `scripts/gen-team-agents.py` over the project's, keeping its `TIERS`,
-  then run it and `--check`; diff `docs/TEAM.md` against `templates/TEAM.md` and carry over what
-  applies, the roster untouched. Commit the changed paths.
+  catalogue copy the project has not edited (the whole folder: `SKILL.md` and `references/`) and
+  recomposes every merged seat from its members' new rulebooks unless edited
+  (`docs/team/seat-skills.lock` holds each folder's origin and hash); derived rulebooks and the
+  project's own are never touched. It writes `docs/team/protocols.md` when it is missing, moving an
+  earlier `docs/TEAM.md`'s §3 to §7 into it word for word (the project's edits included) and leaving a
+  pointer table in their place; it carries this skill's `scripts/gen-team-agents.py` over the project's,
+  keeping its `TIERS`, and runs it, so every worker is the short stub. `updated:`, `moved:`, `wrote:` and
+  `missing, re-created:` name what changed; `kept (edited in this project)`, `not tracked`, `not
+  synced`, `still needs authoring` and a TEAM.md "left as it is" each need a look. Then run
+  `python3 scripts/gen-team-agents.py --check`. **Tell the owner which seats' rulebooks changed**, by
+  mark and name, and that a session of those seats opened before the sync holds the old rulebook:
+  reopen it, or send `/seat-<team> catch up and work your inbox` again. For any other change to
+  `templates/TEAM.md`, diff the project's `docs/TEAM.md` against it and carry over what applies, the
+  roster untouched. Commit the changed paths.
 - **A new model ships:** edit `TIERS` in `scripts/gen-team-agents.py` and the tier table in
   `docs/TEAM.md` §2, run the generator, and confirm with a one-line spawn that quotes its model id
   **after** the session reloads the agent files (a spawn straight after an edit runs the old one).
 - **Why the rulebooks are copied:** a worker's `skills:` preload finds project and user skills by
   name, never a plugin-only skill (measured 2026-10-09: plain and `plugin:` names preloaded nothing).
+  It preloads the `SKILL.md` alone, which is why that file is the slim core and the depth is in
+  `references/`.
 - **Audit how the team works:** read `scratchpad/team/inbox/` and `runs/`, and count which agent
   types the sessions spawned and on which models. Generic agents with a model shorthand are the
   usual leak (they can land on an older model); seats should spawn by tier name.

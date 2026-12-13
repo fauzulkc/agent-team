@@ -3,7 +3,7 @@
 The team is built so that **you decide what only you can decide, and nothing else.** Everything
 reversible happens without you; everything that leaves the building, costs money, binds you legally
 or can't be undone waits for your word. The same rules are written into every seated project's
-`docs/TEAM.md` §7, so every seat follows them.
+`docs/team/protocols.md` §7, so every seat follows them.
 
 ## You will be asked
 

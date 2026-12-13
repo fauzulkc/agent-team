@@ -1,4 +1,4 @@
-# scratchpad/team: the shared ephemeral workspace (docs/TEAM.md §5)
+# scratchpad/team: the shared ephemeral workspace (docs/team/protocols.md §5)
 
 Never committed (scratchpad/ is in .gitignore). Nothing here is a source of truth.
 

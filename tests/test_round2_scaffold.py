@@ -122,8 +122,12 @@ class Round2(unittest.TestCase):
 
     # ------------------------------------------------------------------ merged rulebooks
     def test_a_merged_rulebook_names_only_its_own_paths(self):
-        text = seatgen.compose_merge("quality", "Quality", "🛡️", ["testing", "bar-raiser"])
-        body = text.split("-->", 1)[1]  # past the provenance comment, which names the member skills
+        files = seatgen.compose_merge_files("quality", "Quality", "🛡️", ["testing", "bar-raiser"])
+        self.assertEqual(sorted(files), ["SKILL.md"] + [f"references/{m}/{r}" for m in ("bar-raiser", "testing")
+                                                         for r in ("method.md", "team.md", "thinking.md")])
+        self.assertEqual(seatgen.compose_merge("quality", "Quality", "🛡️", ["testing", "bar-raiser"]), files["SKILL.md"])
+        # past the provenance comment, which names the member skills; the references are part of the rulebook
+        body = "\n".join([files["SKILL.md"].split("-->", 1)[1]] + [t for p, t in files.items() if p != "SKILL.md"])
         for member in ("testing", "bar-raiser"):
             for ref in (f"docs/team/{member}.md", f"scratchpad/team/inbox/{member}.md",
                         f"scratchpad/team/runs/{member}/", f"{member}-worker", f"seat-{member}"):
@@ -243,7 +247,7 @@ class Round2(unittest.TestCase):
 
     def test_the_default_push_rule_asks_the_owner(self):
         self.seat(["ceo", "engineering"])
-        self.assertIn("asks the owner before each push", self.text("docs/TEAM.md"))
+        self.assertIn("asks the owner before each push", self.text("docs/team/protocols.md"))
 
     def test_only_the_first_heading_names_the_project(self):
         self.scaffold("--seats", "ceo,engineering", "--project", "Tally")

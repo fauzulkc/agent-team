@@ -1,6 +1,6 @@
 ---
 name: team-reevaluate
-description: "🔁 Change a seated team: re-evaluate it against how it actually works and what the repo needs now (each seat's commits, worker runs, inbox and blocked lines over a window; the repo against the setup baseline), propose seats to add, retire, merge, unmerge or split with the evidence for each and apply what the owner approves, or carry out a change the owner names. Records the owner's words as a decision, remembers what was declined, and tells every seat it touches. Use when the user says \"re-evaluate the team\", \"review the team\", \"do we need more seats\", \"add a seat\", \"add Sales to the team\", \"retire Design\", \"merge seats\", \"split a seat\", \"resize the team\", \"the team feels too big\" or \"too small\", or when a milestone closes and the owner asked for it then. Use in a project whose docs/TEAM.md seats a team. Do NOT use to seat a first team or sync rulebooks (team-setup), to act as a seat, to change a decision, or for any outward act."
+description: "🔁 Change a seated team: measures each seat's commits, worker runs and inbox against what the repo needs now, proposes seats to add, retire, merge, unmerge or split with the evidence, applies what the owner approves and records their words as a decision. Use when the user says \"re-evaluate the team\", \"review the team\", \"do we need more seats\", \"add a seat\", \"add Sales to the team\", \"retire Design\", \"merge seats\", \"split a seat\", \"resize the team\" or \"the team feels too big\". Not for seating a first team or syncing rulebooks (team-setup)."
 ---
 
 # 🔁 Team re-evaluation
@@ -83,7 +83,7 @@ plan's `proposals` before you ask, in the same shape (a unique `key` such as `ad
 
 ## 4 · Ask the owner once
 
-One question, in `docs/TEAM.md §7`'s shape and plain words: seat names, never team slugs or codes.
+One question, in `docs/team/protocols.md §7`'s shape and plain words: seat names, never team slugs or codes.
 - **The proposals as a list**, each with its evidence in words ("📐 Design: no commits, no worker
   runs, nothing waiting in its inbox for 30 days, and nothing in the repo calls for it"). **Each
   retire names its new holder** ("Retire 🎬 Motion & Production; its open work moves to 📐 Design"):
@@ -122,7 +122,7 @@ the owner which seat stayed, and why.
 ## 6 · Author new seats and fill their briefs
 
 **A seat never works from a rulebook written for someone else.** For each `NEEDS AUTHORING` seat,
-rewrite `.claude/skills/seat-<team>/SKILL.md` per `$SETUP/references/seat-contract.md` (research the
+rewrite `.claude/skills/seat-<team>/SKILL.md` and its `references/` per `$SETUP/references/seat-contract.md` (research the
 role, name a split's sibling, delete the `AUTHORING NEEDED` line last), then run
 `python3 scripts/gen-team-agents.py` to write its worker. A `restored:` seat is authored unless its
 line says otherwise; a `note: an earlier copy … is archived` line means carrying that copy's project
@@ -150,7 +150,7 @@ does not parse, and on any seated rulebook still carrying `AUTHORING NEEDED`.
 
 ## 9 · Tell every seat it touches, then the owner
 
-**One inbox line per affected seat**, in `scratchpad/team/inbox/<team>.md`, `docs/TEAM.md §5`'s format,
+**One inbox line per affected seat**, in `scratchpad/team/inbox/<team>.md`, `docs/team/protocols.md §5`'s format,
 signed as the seat this session holds (a session holding none signs `🔁 Team re-evaluation`):
 
 ```
@@ -164,9 +164,11 @@ at each milestone** goes to the same seat as a `STANDING` line naming the decisi
 
 To the owner, in plain words: what changed, **which sessions to close** (each retired or merged-away
 seat), **which to open and when** (a new seat when its work comes up, with
-`/seat-<team> catch up and work your inbox`), **who they talk to** (the Chief of Staff, or the CEO
-when none is seated now), and that **a session opened before the change holds the old rulebook**:
-reopen it or send the command again.
+`/seat-<team> catch up and work your inbox`, in a session **titled with its mark and name**),
+**which to retitle** (a seat that kept its session but changed mark or name through a merge or a
+split: give the new title, so the sidebar still reads as the roster — `docs/team/protocols.md §11`),
+**who they talk to** (the Chief of Staff, or the CEO when none is seated now), and that **a session
+opened before the change holds the old rulebook**: reopen it or send the command again.
 
 ## 10 · Commit
 

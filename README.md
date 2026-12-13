@@ -92,8 +92,9 @@ claude plugin update agent-team@agent-team
 Restart Claude Code to load the new version. With the manual install, `git -C agent-team pull` is the
 whole update: the links point at the clone. Then, in each project that already has a team, say
 **"sync the team's rulebooks"**: it refreshes every rulebook copied from the catalogue and recomposes
-every merged seat, keeps any rulebook the project wrote or edited exactly as it is, and names what it
-compared. What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
+every merged seat, keeps any rulebook the project wrote or edited exactly as it is, brings the shared
+protocol and the worker generator up to date, and names what it changed. What changed in each version
+is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Quick start
 
@@ -104,10 +105,14 @@ compared. What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
    merge or split a seat. Then it writes the team in: rulebooks, roster, a decisions register with
    your answer word for word, one brief per seat, workers and scratch space. A seat created for a role
    no catalogue seat covers gets its rulebook written before it works.
-2. **Open the CEO and the Chief of Staff**, each in a new session named after it:
+2. **Open the CEO and the Chief of Staff**, each in a new session titled with the seat's mark and
+   name — `🧭 CEO`, `🛎️ Chief of Staff`:
    `/seat-ceo catch up and work your inbox`, then `/seat-chief-of-staff catch up and work your inbox`
    (the CEO alone when the team has no Chief of Staff). Open other seats when their work comes up;
-   the seats you don't open are covered by their teams. Three to six open at once is typical.
+   the seats you don't open are covered by their teams. Three to six open at once is typical. Titled
+   this way, your sidebar reads as the roster, and a session a seat starts for one task is titled
+   with a work type instead (`✅ Fix the flaky auth test`), so you can tell a seat from a piece of
+   its work at a glance.
 3. **Talk to the Chief of Staff** (or the CEO, when there is no Chief of Staff) like a person:
    *"Freelancers keep asking for recurring invoices. Let's do it."* It comes back with only what
    needs you, in one shape: decision needed, summary, progress by objective, detail if you ask.
@@ -146,6 +151,14 @@ Community & DevRel and more. All 29, with what each does and when to seat it, ar
 - **New seats.** Four roles no catalogue seat covers are derived from a base rulebook when the repo
   calls for them (hardware and firmware, smart contracts, desktop, browser extension), and a large
   project gets one frontend seat per UI app. Each is written for its role before it works.
+- **A readable sidebar: two alphabets.** A **mark** names *who* — one per seat, unique across all 47
+  of them, and the title of the session that seat sits in (`⚙️ Engineering`). A **work type** names
+  *what* — one of 14 (`🧱` build, `🐞` bug fix, `✅` tests, `🔍` audit, `📊` measurement, `🚀`
+  release…) — and titles a session a seat starts for one task (`✅ Fix the flaky auth test`), never
+  a mark, because the nesting already says whose it is. The two sets are disjoint and `check.py`
+  keeps them that way, so a row tells you whether it is a seat or a piece of work before you read
+  the words. The same kind of work always takes the same emoji, which is what makes a long list
+  readable without a lookup.
 - **Model tiers.** Every seat's workers start at the cheapest tier that can do the job and move up only
   when work comes back half-done: edits climb Quick, Execution, Build; reading and judging climb
   Scout, Check, Research, Deep. Models are named in one place per project, so a new model is a
@@ -163,8 +176,16 @@ Community & DevRel and more. All 29, with what each does and when to seat it, ar
 
 **What a seated project carries.** The chosen rulebooks are copied into the project's
 `.claude/skills/`, so anyone who clones it has the seats; `docs/TEAM.md` holds the roster and the
-shared rules, `docs/DECISIONS.md` the decisions in your words, `docs/team/` one brief per seat,
-`.claude/agents/` each seat's workers, and `scratchpad/team/` the inboxes and run logs.
+core rules, `docs/team/protocols.md` the protocol seats read when a step needs it, `docs/DECISIONS.md`
+the decisions in your words, `docs/team/` one brief per seat, `.claude/agents/` each seat's workers, and
+`scratchpad/team/` the inboxes and run logs.
+
+**Kept small on every turn.** A seat's description, listed in every session, is about 300 characters
+(29 seats: 8.9 KB in all, from 19.4 KB). Its rulebook is a core of about 7 KB on average (at most 10 KB)
+holding its first action, rules, traps and done line, with the method, the team table and the thinking
+in `references/`, read before the work they cover (from 16 KB, at most 18 KB, all inline). A worker
+preloads only that core and a 1.2 KB stub. Every seat reads a 7 KB `docs/TEAM.md` (from 15 KB), and
+searches the decision register instead of reading it whole.
 
 ### Capacity, briefly
 
@@ -242,7 +263,7 @@ The repository's layout:
 ```
 .claude-plugin/          plugin.json (the version lives here) and marketplace.json
 skills/team-setup/       the setup skill: SKILL.md, scripts/, templates/, references/
-  seats/                 the 29 catalogue rulebooks, seat-<role>/SKILL.md
+  seats/                 the 29 catalogue rulebooks, seat-<role>/SKILL.md (the core) and references/
 skills/team-reevaluate/  the re-evaluation skill (it runs team-setup's scripts)
 docs/                    the documentation above; seats.md and facts.json are generated
 examples/                the walkthrough and the seated example project, Tally

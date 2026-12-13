@@ -13,6 +13,7 @@ Every value comes from code or config, never from a hand-kept list:
                             to "Use when" for `what`, the same text docs/seats.md shows
   merged_seats              teamlib.MERGES
   derived_roles             teamlib.DERIVED_ROLES (keyed by the scan signal that raises each)
+  work_types                teamlib.WORK_TYPES, the emoji a task session is titled with
   tiers                     TIERS in skills/team-setup/scripts/gen-team-agents.py, cheapest first
   counts                    the lengths of the lists above
 Keys are stable: adding a key is fine; renaming or removing one breaks whatever reads the file, so it
@@ -100,6 +101,8 @@ def facts() -> dict:
     derived = [{"signal": signal, "team": d["team"], "mark": d["mark"], "seat": d["seat"], "kind": d["kind"],
                 "base": d["base"], "reports_to": d["reports_to"], "scope": d["scope"]}
                for signal, d in teamlib.DERIVED_ROLES.items()]
+    work_types = [{"emoji": emoji, "work": work, "when": when}
+                  for emoji, work, when in teamlib.work_type_rows()]
     tiers_src = load_tiers()
     order = [t for t in TIER_ORDER if t in tiers_src] + [t for t in tiers_src if t not in TIER_ORDER]
     tiers = [{"tier": t, "model": tiers_src[t]["model"], "effort": tiers_src[t]["effort"],
@@ -128,9 +131,10 @@ def facts() -> dict:
         "seats": seats,
         "merged_seats": merged,
         "derived_roles": derived,
+        "work_types": work_types,
         "tiers": tiers,
         "counts": {"catalogue_seats": len(seats), "merged_seats": len(merged), "derived_roles": len(derived),
-                   "skills": len(skills), "tiers": len(tiers)},
+                   "skills": len(skills), "tiers": len(tiers), "work_types": len(work_types)},
     }
 
 

@@ -186,8 +186,9 @@ def render() -> str:
          "setup's options and in a re-evaluation alike.")
     L += ["", "## Merged seats", ""]
     para("One session holding several roles. Its rulebook is composed from its members' rulebooks: each "
-         "member's opening and every section of each, kept under \"As <member>\", and recomposed when they "
-         "improve (*\"sync the team's rulebooks\"*). Its brief carries its members' briefs.")
+         "member's opening and every section of each core, kept under \"As <member>\", with each member's "
+         "references in `references/<member>/`, and recomposed when they improve (*\"sync the team's "
+         "rulebooks\"*). Its brief carries its members' briefs.")
     L.append("")
     table(["", "Seat", "Open with", "Holds", "Kind", "Why one session can hold it"],
           [[m["mark"], f"**{m['seat']}**", f"`/seat-{t}`", " + ".join(seat(x) for x in m["of"]), m["kind"], m["why"]]
